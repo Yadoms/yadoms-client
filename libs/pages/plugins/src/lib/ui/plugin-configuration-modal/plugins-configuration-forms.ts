@@ -95,6 +95,12 @@ export const validateForm: (
           }
           break;
 
+        case PluginConfigurationSchemaType.File:
+          if (field.required && !field.value) {
+            errors[`${currentPath}.value`] = `${field.name} is required`;
+          }
+          break;
+
         case PluginConfigurationSchemaType.Section:
           console.log('section currentPath', currentPath);
           validateObject(field.content, `${currentPath}.content`);

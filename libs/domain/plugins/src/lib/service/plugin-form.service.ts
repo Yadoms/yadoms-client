@@ -45,6 +45,9 @@ export const getFromInitialValues = (
           value: field.defaultValue ?? field.value,
         };
         break;
+      case PluginConfigurationSchemaType.File:
+        newInitialValues[key] = { ...field, value: field.value ?? null };
+        break;
       case PluginConfigurationSchemaType.Section:
         newInitialValues[key] = {
           ...field,
@@ -145,6 +148,9 @@ export const withDefaultValues = <T extends object>(
             '',
         };
         break;
+      case PluginConfigurationSchemaType.File:
+        result[key] = { ...field, value: field.value ?? null };
+        break;
       case PluginConfigurationSchemaType.Section:
       case PluginConfigurationSchemaType.ComboSection:
       case PluginConfigurationSchemaType.RadioSection:
@@ -190,6 +196,7 @@ export const getFromInitialValuesTest = (
       case PluginConfigurationSchemaType.Boolean:
       case PluginConfigurationSchemaType.Decimal:
       case PluginConfigurationSchemaType.Integer:
+      case PluginConfigurationSchemaType.File:
         newInitialValues.push({
           key: key,
           path: `${path}.value`,

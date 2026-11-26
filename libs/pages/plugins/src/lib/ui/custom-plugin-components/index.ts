@@ -3,6 +3,7 @@ export * from './custom-checkbox-section/custom-checkbox.section';
 export * from './custom-combo-section/custom-combo-section';
 export * from './custom-decimal-number/custom-decimal-number';
 export * from './custom-enum-select/custom-enum-select';
+export * from './custom-file-input/custom-file-input';
 export * from './custom-integer-input/custom-integer-input';
 export * from './custom-multi-select-section/custom-multi-select-section';
 export * from './custom-radio-section/custom-radio-section';

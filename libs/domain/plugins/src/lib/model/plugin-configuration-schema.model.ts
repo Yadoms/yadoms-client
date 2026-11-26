@@ -10,6 +10,7 @@ export enum PluginConfigurationSchemaType {
   RadioSection = 'radioSection',
   CheckboxSection = 'checkboxSection',
   MultiSelectSection = 'multiSelectSection',
+  File = 'file',
 }
 
 interface BaseField {
@@ -90,6 +91,25 @@ export interface MultiSelectSectionField extends BaseField {
   nothingFound?: string;
 }
 
+/** Format expected by the server (shared::plugin::yPluginApi::configuration::CFile) */
+export interface PluginFileValue {
+  name: string;
+  size: number;
+  /** MIME type */
+  type: string;
+  /** Local time, formatted as YYYYMMDDTHHmmss */
+  lastModified: string;
+  /** Base64 encoded */
+  content: string;
+}
+
+export interface FileField extends Omit<BaseField, 'value' | 'defaultValue'> {
+  type: PluginConfigurationSchemaType.File;
+  /** Accepted extensions or MIME types (ex: ".hex" or [".png", ".jpeg"]) */
+  filter?: string | string[];
+  value?: PluginFileValue | null;
+}
+
 export type PluginConfigurationSchemaField =
   | StringField
   | IntegerField
@@ -101,7 +121,8 @@ export type PluginConfigurationSchemaField =
   | CustomTimeField
   | EnumField
   | DecimalField
-  | MultiSelectSectionField;
+  | MultiSelectSectionField
+  | FileField;
 
 export type SectionType =
   | SectionField
