@@ -26,13 +26,9 @@ export function usePluginsStateChanges(
   const keywordsQuery = useQuery({
     queryKey: ['plugins-state-keywords', instanceIdsKey],
     queryFn: async () =>
-      (
-        await keywordsApi.loadKeywords(
-          undefined,
-          undefined,
-          PLUGIN_STATE_CAPACITIES
-        )
-      ).keywords.map((keyword) => keyword.id),
+      (await keywordsApi.getPluginStateKeywords(PLUGIN_STATE_CAPACITIES)).map(
+        (keyword) => keyword.id
+      ),
   });
 
   const keywordIdsKey = (keywordsQuery.data ?? []).join('|');

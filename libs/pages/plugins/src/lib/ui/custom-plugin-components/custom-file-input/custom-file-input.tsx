@@ -25,7 +25,10 @@ export function CustomFileInput(props: CustomFileInputProps) {
       return;
     }
     try {
-      props.form.setFieldValue(props.path, await toPluginFileValue(selectedFile));
+      props.form.setFieldValue(
+        props.path,
+        await toPluginFileValue(selectedFile)
+      );
     } catch {
       setFile(null);
       props.form.setFieldValue(props.path, null);
