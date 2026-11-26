@@ -64,10 +64,14 @@
         "stopError": "Impossible d'arrêter le plugin",
         "saveError": "Impossible d'enregistrer le plugin",
         "attachedDevices": "Equipements attachés à ce plugin",
+        "extraQuerySend": "Envoyer",
+        "extraQuerySent": "Commande \"{{name}}\" envoyée",
+        "extraQueryError": "Impossible d'envoyer la commande \"{{name}}\"",
         "delete": "Supprimer",
         "confirmDelete": "Le plugin {{name}} et tous ses équipements vont être supprimés définitivement.",
         "deleteError": "Impossible de supprimer le plugin",
         "state": "Etat",
+        "commands": "Commandes",
         "configuration": "Configuration",
         "configurationSaved": "Configuration enregistrée"
       }

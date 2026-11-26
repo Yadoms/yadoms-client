@@ -28,6 +28,7 @@ import {
   AvailablePluginsEntity,
   getFromInitialValuesTest,
   PluginConfigurationSchema,
+  PluginExtraQuery,
   pluginsApi,
   PluginsInstancesEntity,
   PuginsInstancesState,
@@ -36,6 +37,7 @@ import LinkifyText from '../linkify-text/linkify-text';
 import renderPluginField from '../render-plugin-field/render-plugin-field';
 import { validateForm } from '../plugin-configuration-modal/plugins-configuration-forms';
 import { PluginStateBadge } from '../plugins-page/plugin-state';
+import ExtraQueryModal from '../extra-query-modal/extra-query-modal';
 import classes from './plugin-instance-modal.module.css';
 
 export interface PluginInstanceModalProps {
@@ -55,6 +57,11 @@ export function PluginInstanceModal({
   const navigate = useNavigate();
   const [startingOrStopping, setStartingOrStopping] = useState(false);
   const [savingConfiguration, setSavingConfiguration] = useState(false);
+  const [runningExtraQuery, setRunningExtraQuery] = useState<string>();
+  const [extraQueryToFill, setExtraQueryToFill] = useState<{
+    query: string;
+    extraQuery: PluginExtraQuery;
+  }>();
 
   const configuration = (instance.configuration ??
     {}) as PluginConfigurationSchema;
@@ -141,6 +148,45 @@ export function PluginInstanceModal({
     }
   });
 
+  const sendExtraQuery = async (
+    query: string,
+    extraQuery: PluginExtraQuery,
+    data?: Record<string, unknown>
+  ) => {
+    try {
+      await pluginsApi.sendExtraQuery(instance.id, query, data);
+      notifications.show({
+        color: 'green',
+        message: t('plugins.modal.instance.extraQuerySent', {
+          name: extraQuery.name ?? query,
+        }),
+      });
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: t('plugins.modal.instance.extraQueryError', {
+          name: extraQuery.name ?? query,
+        }),
+      });
+      throw err;
+    }
+  };
+
+  const runExtraQuery = async (query: string, extraQuery: PluginExtraQuery) => {
+    if (extraQuery.commandData && Object.keys(extraQuery.commandData).length) {
+      setExtraQueryToFill({ query, extraQuery });
+      return;
+    }
+    setRunningExtraQuery(query);
+    try {
+      await sendExtraQuery(query, extraQuery);
+    } catch {
+      // Error already notified
+    } finally {
+      setRunningExtraQuery(undefined);
+    }
+  };
+
   const confirmDelete = () =>
     openConfirmModal({
       title: t('plugins.modal.instance.delete'),
@@ -167,6 +213,7 @@ export function PluginInstanceModal({
     });
 
   const configurationFields = getFromInitialValuesTest(configuration);
+  const extraQueries = Object.entries(plugin?.extraQueries ?? {});
 
   return (
     <Modal
@@ -264,6 +311,33 @@ export function PluginInstanceModal({
           </Button>
         </Group>
 
+        {extraQueries.length > 0 && (
+          <>
+            <Divider />
+            <Title order={4}>{t('plugins.modal.instance.commands')}</Title>
+            <Stack gap="xs">
+              {extraQueries.map(([query, extraQuery]) => (
+                <Group key={query} wrap="nowrap">
+                  <Button
+                    variant="light"
+                    className={classes.extraQueryButton}
+                    loading={runningExtraQuery === query}
+                    disabled={isStopped}
+                    onClick={() => void runExtraQuery(query, extraQuery)}
+                  >
+                    {extraQuery.name ?? query}
+                  </Button>
+                  {extraQuery.description && (
+                    <Text size="sm" c="dimmed">
+                      {extraQuery.description}
+                    </Text>
+                  )}
+                </Group>
+              ))}
+            </Stack>
+          </>
+        )}
+
         {configurationFields.length > 0 && (
           <>
             <Divider />
@@ -292,6 +366,21 @@ export function PluginInstanceModal({
           </>
         )}
       </Stack>
+
+      {extraQueryToFill && (
+        <ExtraQueryModal
+          query={extraQueryToFill.query}
+          extraQuery={extraQueryToFill.extraQuery}
+          onClose={() => setExtraQueryToFill(undefined)}
+          onSend={(data) =>
+            sendExtraQuery(
+              extraQueryToFill.query,
+              extraQueryToFill.extraQuery,
+              data
+            )
+          }
+        />
+      )}
     </Modal>
   );
 }

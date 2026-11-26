@@ -64,10 +64,14 @@
         "stopError": "Failed to stop the plugin",
         "saveError": "Failed to save the plugin",
         "attachedDevices": "Devices attached to this plugin",
+        "extraQuerySend": "Send",
+        "extraQuerySent": "Command \"{{name}}\" sent",
+        "extraQueryError": "Failed to send command \"{{name}}\"",
         "delete": "Delete",
         "confirmDelete": "The plugin {{name}} and all its devices will be permanently deleted.",
         "deleteError": "Failed to delete the plugin",
         "state": "State",
+        "commands": "Commands",
         "configuration": "Configuration",
         "configurationSaved": "Configuration saved"
       }

@@ -47,7 +47,7 @@ class PluginsApi {
   async getAvailablePlugins(): Promise<AvailablePluginsEntity[]> {
     const response = await axiosInstance.get<AvailablePluginsResponse>(
       `/plugins`,
-      { params: { prop: 'type|name|description' } }
+      { params: { prop: 'type|name|description|extraQueries' } }
     );
     if (response.status === 204) return [];
     return response.data.plugins;
@@ -107,6 +107,18 @@ class PluginsApi {
       );
     } catch (error) {
       console.error('Error starting/stoping plugin instance : ', error);
+      throw error;
+    }
+  }
+
+  async sendExtraQuery(instanceId: number, query: string, data?: object) {
+    try {
+      await axiosInstance.post(
+        '/plugins-instances/' + instanceId + '/extra-query/' + query,
+        data ?? {}
+      );
+    } catch (error) {
+      console.error('Error sending extra query to plugin instance : ', error);
       throw error;
     }
   }

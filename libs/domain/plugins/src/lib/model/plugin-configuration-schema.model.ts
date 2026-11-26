@@ -117,6 +117,16 @@ export interface PluginSectionConfigurationSchema {
   [key: string]: SectionType;
 }
 
+export interface PluginExtraQuery {
+  name?: string;
+  description?: string;
+  commandData?: PluginConfigurationSchema;
+}
+
+export interface PluginExtraQueries {
+  [query: string]: PluginExtraQuery;
+}
+
 export interface PluginMultiSelectSectionConfigurationSchema {
   [key: string]: {
     defaultValue: boolean;

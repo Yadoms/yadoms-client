@@ -8,7 +8,10 @@ import {
 } from '@reduxjs/toolkit';
 import { pluginsApi } from '../api/plugins-api';
 import { AvailablePluginsResponse } from '../model/AvailablePluginsResponse';
-import { PluginConfigurationSchema } from '../model/plugin-configuration-schema.model';
+import {
+  PluginConfigurationSchema,
+  PluginExtraQueries,
+} from '../model/plugin-configuration-schema.model';
 import { RootState } from '@yadoms/store';
 
 export const AVAILABLE_PLUGINS_FEATURE_KEY = 'availablePlugins';
@@ -22,6 +25,7 @@ export interface AvailablePluginsEntity {
   supportManuallyCreatedDevice: boolean;
   supportDeviceRemovedNotification: boolean;
   configuration: PluginConfigurationSchema;
+  extraQueries?: PluginExtraQueries;
 }
 
 export interface AvailablePluginsState
