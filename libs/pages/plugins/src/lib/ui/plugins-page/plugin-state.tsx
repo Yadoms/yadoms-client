@@ -10,10 +10,37 @@ const stateColors: Record<PuginsInstancesState, string> = {
   [PuginsInstancesState.WaitDebugger]: 'yellow',
 };
 
-export function PluginStateBadge({ state }: { state: PuginsInstancesState }) {
+export function pluginStateHasMessage(state: PuginsInstancesState): boolean {
+  return (
+    state === PuginsInstancesState.Error ||
+    state === PuginsInstancesState.Custom
+  );
+}
+
+function getStateLabel(state: PuginsInstancesState, message?: string): string {
+  if (!message) {
+    return state;
+  }
+  switch (state) {
+    case PuginsInstancesState.Error:
+      return `${state} : ${message}`;
+    case PuginsInstancesState.Custom:
+      return message;
+    default:
+      return state;
+  }
+}
+
+export function PluginStateBadge({
+  state,
+  message,
+}: {
+  state: PuginsInstancesState;
+  message?: string;
+}) {
   return (
     <Badge color={stateColors[state] ?? 'gray'} variant="light">
-      {state}
+      {getStateLabel(state, message)}
     </Badge>
   );
 }

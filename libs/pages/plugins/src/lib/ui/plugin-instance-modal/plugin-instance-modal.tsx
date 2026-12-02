@@ -36,7 +36,10 @@ import {
 import LinkifyText from '../linkify-text/linkify-text';
 import renderPluginField from '../render-plugin-field/render-plugin-field';
 import { validateForm } from '../plugin-configuration-modal/plugins-configuration-forms';
-import { PluginStateBadge } from '../plugins-page/plugin-state';
+import {
+  PluginStateBadge,
+  pluginStateHasMessage,
+} from '../plugins-page/plugin-state';
 import ExtraQueryModal from '../extra-query-modal/extra-query-modal';
 import classes from './plugin-instance-modal.module.css';
 
@@ -266,8 +269,11 @@ export function PluginInstanceModal({
         <Divider />
         <Title order={4}>{t('plugins.modal.instance.state')}</Title>
         <Group gap="xs">
-          <PluginStateBadge state={instance.state} />
-          {instance.fullState && (
+          <PluginStateBadge
+            state={instance.state}
+            message={instance.fullState}
+          />
+          {instance.fullState && !pluginStateHasMessage(instance.state) && (
             <Text size="sm" c="dimmed">
               {instance.fullState}
             </Text>

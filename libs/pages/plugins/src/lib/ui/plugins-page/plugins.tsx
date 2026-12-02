@@ -85,7 +85,12 @@ export function Plugins() {
       {
         accessorKey: 'state',
         header: t('plugins.home.state'),
-        Cell: ({ row }) => <PluginStateBadge state={row.original.state} />,
+        Cell: ({ row }) => (
+          <PluginStateBadge
+            state={row.original.state}
+            message={row.original.fullState}
+          />
+        ),
       },
     ],
     [availablePlugins, t]
