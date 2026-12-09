@@ -1,4 +1,4 @@
-import { Badge } from '@mantine/core';
+import { Badge, Box } from '@mantine/core';
 import { PuginsInstancesState } from '@yadoms/domain/plugins';
 
 const stateColors: Record<PuginsInstancesState, string> = {
@@ -17,17 +17,29 @@ export function pluginStateHasMessage(state: PuginsInstancesState): boolean {
   );
 }
 
-function getStateLabel(state: PuginsInstancesState, message?: string): string {
+function StatePrefix({ state }: { state: PuginsInstancesState }) {
+  return (
+    <Box component="span" tt="uppercase">
+      {state}
+    </Box>
+  );
+}
+
+function getStateLabel(state: PuginsInstancesState, message?: string) {
   if (!message) {
-    return state;
+    return <StatePrefix state={state} />;
   }
   switch (state) {
     case PuginsInstancesState.Error:
-      return `${state} : ${message}`;
+      return (
+        <>
+          <StatePrefix state={state} /> : {message}
+        </>
+      );
     case PuginsInstancesState.Custom:
       return message;
     default:
-      return state;
+      return <StatePrefix state={state} />;
   }
 }
 
@@ -39,7 +51,7 @@ export function PluginStateBadge({
   message?: string;
 }) {
   return (
-    <Badge color={stateColors[state] ?? 'gray'} variant="light">
+    <Badge color={stateColors[state] ?? 'gray'} variant="light" tt="none">
       {getStateLabel(state, message)}
     </Badge>
   );
