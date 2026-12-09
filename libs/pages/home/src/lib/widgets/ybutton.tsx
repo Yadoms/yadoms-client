@@ -10,6 +10,7 @@ import { openConfirmModal } from '@mantine/modals';
 import { getI18n } from 'react-i18next';
 import { WidgetProps, Widget, loadWidget, saveWidget } from './Widget';
 import {
+  AccessMode,
   devicesApi,
   formatKeywordLabel,
   keywordsApi,
@@ -344,6 +345,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
         defaultTitle={this.state.keywordLabel}
         keywordId={this.configuration?.keywordId}
         keywordCapacities={['switch', 'event']}
+        keywordAccessMode={AccessMode.GetSet}
         onSettingsChanged={this.handleSettingsChanged}
         onSettingsClick={this.handleSettingsClick}
         renderSettings={this.renderSettings}

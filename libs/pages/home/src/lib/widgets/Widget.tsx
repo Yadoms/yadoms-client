@@ -47,6 +47,7 @@ export interface WidgetProps {
   keywordId?: number;
   keywordIds?: number[];
   keywordCapacities?: string[];
+  keywordAccessMode?: AccessMode;
   showDeviceStatus?: boolean;
   onSettingsChanged?: (
     keywordIds: number[],
@@ -288,6 +289,11 @@ export class Widget extends Component<WidgetProps, WidgetState> {
         devicesApi.getFriendlyNames(),
       ]);
       const options = res.keywords
+        .filter(
+          (keyword) =>
+            !this.props.keywordAccessMode ||
+            keyword.accessMode === this.props.keywordAccessMode
+        )
         .map((k) => ({
           value: String(k.id),
           label: formatKeywordLabel(k, deviceNames.get(k.deviceId)),

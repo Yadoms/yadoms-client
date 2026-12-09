@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { widgetsApi } from '@yadoms/domain/widgets';
+import { AccessMode, keywordsApi } from '@yadoms/domain/keywords';
 import { Widget, WidgetCreation, saveWidget } from './Widget';
 
 vi.mock('@yadoms/domain/widgets', () => ({
@@ -8,11 +9,15 @@ vi.mock('@yadoms/domain/widgets', () => ({
 }));
 
 vi.mock('@yadoms/domain/keywords', () => ({
+  AccessMode: { Get: 'Get', GetSet: 'GetSet' },
   keywordsApi: {
     loadKeywords: vi.fn().mockResolvedValue({ keywords: [] }),
   },
   devicesApi: { getFriendlyNames: vi.fn().mockResolvedValue(new Map()) },
-  formatKeywordLabel: vi.fn(),
+  formatKeywordLabel: vi.fn(
+    (keyword: { deviceId: number; friendlyName: string }) =>
+      `${keyword.deviceId} - ${keyword.friendlyName}`
+  ),
 }));
 
 beforeAll(() => {
@@ -55,6 +60,59 @@ describe('Widget', () => {
   it('should open settings of a widget being created on mount', async () => {
     renderWidget(makeCreation());
     expect(await screen.findByText('Widget settings')).toBeTruthy();
+  });
+
+  it('should exclude keywords outside the configured access mode', async () => {
+    vi.mocked(keywordsApi.loadKeywords).mockResolvedValueOnce({
+      keywords: [
+        {
+          id: 1,
+          deviceId: 1,
+          capacityName: 'switch',
+          accessMode: AccessMode.GetSet,
+          friendlyName: 'Writable',
+          type: 'integer',
+          units: 'noUnit',
+          typeInfo: {},
+          KeywordUnits: 'Absolute',
+          detail: {},
+          blacklisted: false,
+          lastAcquisitionValue: '',
+          lastAcquisitionDate: '',
+          historyDepth: 'Default',
+        },
+        {
+          id: 2,
+          deviceId: 1,
+          capacityName: 'switch',
+          accessMode: AccessMode.Get,
+          friendlyName: 'Read only',
+          type: 'integer',
+          units: 'noUnit',
+          typeInfo: {},
+          KeywordUnits: 'Absolute',
+          detail: {},
+          blacklisted: false,
+          lastAcquisitionValue: '',
+          lastAcquisitionDate: '',
+          historyDepth: 'Default',
+        },
+      ],
+      paging: { currentPage: 1, totalPage: 1, pageSize: 2 },
+    });
+
+    render(
+      <MantineProvider>
+        <Widget
+          creation={makeCreation()}
+          keywordAccessMode={AccessMode.GetSet}
+        />
+      </MantineProvider>
+    );
+
+    fireEvent.click(await screen.findByPlaceholderText('Choose a keyword'));
+    expect(await screen.findByText('1 - Writable')).toBeTruthy();
+    expect(screen.queryByText('1 - Read only')).toBeNull();
   });
 
   it('should show the delete button only in edit mode', () => {
