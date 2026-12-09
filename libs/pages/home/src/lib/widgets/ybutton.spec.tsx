@@ -81,11 +81,7 @@ describe('YButton', () => {
       </MantineProvider>
     );
 
-    expect(
-      await screen.findByText(
-        `1 minute ago (${initialDate.toLocaleString('en')})`
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('1 minute ago')).toBeTruthy();
 
     act(() => {
       acquisitionListener?.onReceived({
@@ -95,11 +91,7 @@ describe('YButton', () => {
       });
     });
 
-    expect(
-      await screen.findByText(
-        `2 minutes ago (${liveDate.toLocaleString('en')})`
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('2 minutes ago')).toBeTruthy();
     expect(loadWidget).toHaveBeenCalled();
   });
 });

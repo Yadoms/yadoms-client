@@ -344,8 +344,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
           this.state.now,
           locale,
           getI18n()?.t('devices.modal.justNow') ?? 'just now'
-        )}{' '}
-        ({date.toLocaleString(locale)})
+        )}
       </Text>
     );
   }
