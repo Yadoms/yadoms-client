@@ -1,6 +1,7 @@
 import { axiosInstance } from '@yadoms/shared';
 import { PluginsInstancesResponse } from '../model/PluginsInstancesResponse';
 import { AvailablePluginsResponse } from '../model/AvailablePluginsResponse';
+import type { PluginTask } from '../model/plugin-task.model';
 import type { PluginsInstancesEntity } from '../slices/plugins-instances.slice';
 import type { AvailablePluginsEntity } from '../slices/available-plugins.slice';
 
@@ -111,15 +112,48 @@ class PluginsApi {
     }
   }
 
-  async sendExtraQuery(instanceId: number, query: string, data?: object) {
+  /**
+   * @returns The ID of the created task (undefined if the server didn't provide it)
+   */
+  async sendExtraQuery(
+    instanceId: number,
+    query: string,
+    data?: object
+  ): Promise<string | undefined> {
     try {
-      await axiosInstance.post(
+      const response = await axiosInstance.post(
         '/plugins-instances/' + instanceId + '/extra-query/' + query,
         data ?? {}
       );
+      // Location header format : "tasks/{GUID}"
+      const location: string | undefined = response.headers?.location;
+      const taskId = location?.match(/tasks\/([^/?#]+)/)?.[1];
+      if (!taskId)
+        console.warn(
+          'No task id found in the extra query response (Location header: ' +
+            `${location ?? 'not readable'}). ` +
+            'Cross-origin requests need "Access-Control-Expose-Headers: Location" on the server.'
+        );
+      return taskId;
     } catch (error) {
       console.error('Error sending extra query to plugin instance : ', error);
       throw error;
+    }
+  }
+
+  async getTask(taskId: string): Promise<PluginTask | undefined> {
+    try {
+      const response = await axiosInstance.get<
+        PluginTask | { tasks: PluginTask[] }
+      >('/tasks/' + taskId);
+      if (response.status === 204) return undefined;
+      // Once completed, the server redirects to /tasks/{id}/result
+      return 'tasks' in response.data
+        ? response.data.tasks[0]
+        : (response.data as PluginTask);
+    } catch (error) {
+      console.error('Error getting task : ', error);
+      return undefined;
     }
   }
 }

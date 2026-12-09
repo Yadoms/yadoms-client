@@ -67,6 +67,7 @@
         "extraQuerySend": "Envoyer",
         "extraQuerySent": "Commande \"{{name}}\" envoyée",
         "extraQueryError": "Impossible d'envoyer la commande \"{{name}}\"",
+        "extraQueryTaskSent": "Envoyé",
         "delete": "Supprimer",
         "confirmDelete": "Le plugin {{name}} et tous ses équipements vont être supprimés définitivement.",
         "deleteError": "Impossible de supprimer le plugin",

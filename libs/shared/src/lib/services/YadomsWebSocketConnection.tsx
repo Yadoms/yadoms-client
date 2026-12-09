@@ -12,6 +12,17 @@ export interface AcquisitionListener {
   onReceived(newAcquisition: Acquisition): void;
 }
 
+export interface TaskUpdate {
+  uuid: string;
+  name?: string;
+  /** From 0 to 100 */
+  progression?: number;
+  message?: string;
+  status?: string;
+}
+
+export type TaskUpdateListener = (task: TaskUpdate) => void;
+
 const RECONNECT_DELAY_MS = 5000;
 
 class YadomsWebSocketConnection {
@@ -20,13 +31,16 @@ class YadomsWebSocketConnection {
   private _closed = false;
   private _reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   private _acquisitionsListeners = new Map<number, AcquisitionListener[]>();
+  private _taskUpdateListeners = new Set<TaskUpdateListener>();
 
   constructor() {
+    window.addEventListener('languagechange', this.onLanguageChange);
     this.connect();
   }
 
   close() {
     this._closed = true;
+    window.removeEventListener('languagechange', this.onLanguageChange);
     clearTimeout(this._reconnectTimer);
     this._ws.close();
   }
@@ -37,6 +51,7 @@ class YadomsWebSocketConnection {
     this._ws.onopen = () => {
       this._connected = true;
       this.onConnected?.(this._connected);
+      this.sendAcceptLanguage();
       this.updateKeywordsFilter();
     };
 
@@ -69,7 +84,20 @@ class YadomsWebSocketConnection {
           });
         return;
       }
+      if ('taskUpdate' in data) {
+        const taskUpdate = data.taskUpdate as TaskUpdate;
+        this._taskUpdateListeners.forEach((listener) => listener(taskUpdate));
+        return;
+      }
       console.warn('Unknown socket message received : ' + event);
+    };
+  }
+
+  /** Returns the function to call to unsubscribe */
+  subscribeToTaskUpdates(listener: TaskUpdateListener): () => void {
+    this._taskUpdateListeners.add(listener);
+    return () => {
+      this._taskUpdateListeners.delete(listener);
     };
   }
 
@@ -104,6 +132,18 @@ class YadomsWebSocketConnection {
     this.filterAcquisitions([...this._acquisitionsListeners.keys()]);
   }
 
+  private onLanguageChange = () => {
+    if (this._connected) this.sendAcceptLanguage();
+  };
+
+  // Same languages, in the same order, as the browser sends in the REST "Accept-Language" header
+  private sendAcceptLanguage() {
+    const languages = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language];
+    this._ws.send(JSON.stringify({ AcceptLanguage: languages }));
+  }
+
   private filterAcquisitions(keywords: number[]) {
     this._ws.send(
       JSON.stringify({ acquisitionFilter: { keywords: keywords } })
@@ -121,6 +161,8 @@ export type YadomsConnection = {
     keywords: number[],
     onNewAcquisition: AcquisitionListener
   ) => void;
+  /** Returns the function to call to unsubscribe */
+  subscribeToTaskUpdates: (listener: TaskUpdateListener) => () => void;
 };
 export const YadomsConnectionContext = createContext<YadomsConnection | null>(
   null
@@ -135,6 +177,10 @@ export const YadomsConnectionContextProvider = ({ children }: any) => {
     onNewAcquisition: AcquisitionListener
   ): void {
     ws.current?.subscribeToKeywordAcquisitions(keywords, onNewAcquisition);
+  }
+
+  function subscribeToTaskUpdates(listener: TaskUpdateListener): () => void {
+    return ws.current?.subscribeToTaskUpdates(listener) ?? (() => undefined);
   }
 
   const ws = useRef<YadomsWebSocketConnection | null>(null);
@@ -156,6 +202,7 @@ export const YadomsConnectionContextProvider = ({ children }: any) => {
         connected: connected,
         serverCurrentTime: serverCurrentTime,
         subscribeToKeywordAcquisitions: subscribeToKeywordAcquisitions,
+        subscribeToTaskUpdates: subscribeToTaskUpdates,
       }}
     >
       {children}

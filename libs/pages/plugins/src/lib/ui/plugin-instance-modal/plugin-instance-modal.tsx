@@ -41,6 +41,8 @@ import {
   pluginStateHasMessage,
 } from '../plugins-page/plugin-state';
 import ExtraQueryModal from '../extra-query-modal/extra-query-modal';
+import ExtraQueryTaskStatus from './extra-query-task-status';
+import { useExtraQueryTasks } from './use-extra-query-tasks';
 import classes from './plugin-instance-modal.module.css';
 
 export interface PluginInstanceModalProps {
@@ -65,6 +67,8 @@ export function PluginInstanceModal({
     query: string;
     extraQuery: PluginExtraQuery;
   }>();
+
+  const extraQueryTasks = useExtraQueryTasks();
 
   const configuration = (instance.configuration ??
     {}) as PluginConfigurationSchema;
@@ -156,8 +160,10 @@ export function PluginInstanceModal({
     extraQuery: PluginExtraQuery,
     data?: Record<string, unknown>
   ) => {
+    extraQueryTasks.querySent(query);
     try {
-      await pluginsApi.sendExtraQuery(instance.id, query, data);
+      const taskId = await pluginsApi.sendExtraQuery(instance.id, query, data);
+      if (taskId) extraQueryTasks.taskCreated(query, taskId);
       notifications.show({
         color: 'green',
         message: t('plugins.modal.instance.extraQuerySent', {
@@ -165,6 +171,7 @@ export function PluginInstanceModal({
         }),
       });
     } catch (err) {
+      extraQueryTasks.querySendFailed(query);
       notifications.show({
         color: 'red',
         message: t('plugins.modal.instance.extraQueryError', {
@@ -333,10 +340,19 @@ export function PluginInstanceModal({
                   >
                     {extraQuery.name ?? query}
                   </Button>
-                  {extraQuery.description && (
-                    <Text size="sm" c="dimmed">
-                      {extraQuery.description}
-                    </Text>
+                  <Text
+                    size="sm"
+                    c="dimmed"
+                    className={classes.extraQueryDescription}
+                  >
+                    {extraQuery.description}
+                  </Text>
+                  {extraQueryTasks.states[query] && (
+                    <div className={classes.extraQueryStatus}>
+                      <ExtraQueryTaskStatus
+                        state={extraQueryTasks.states[query]}
+                      />
+                    </div>
                   )}
                 </Group>
               ))}
