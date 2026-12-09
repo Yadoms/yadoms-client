@@ -1,0 +1,105 @@
+import { act, render, screen } from '@testing-library/react';
+import { MantineProvider } from '@mantine/core';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import { AcquisitionListener, YadomsConnectionContext } from '@yadoms/shared';
+import { keywordsApi } from '@yadoms/domain/keywords';
+import YButton from './ybutton';
+import { loadWidget } from './Widget';
+
+vi.mock('@yadoms/domain/keywords', () => ({
+  AccessMode: { GetSet: 'GetSet' },
+  devicesApi: { getFriendlyName: vi.fn() },
+  formatKeywordLabel: vi.fn(),
+  keywordsApi: {
+    getKeywords: vi.fn(),
+    getLatestAcquisition: vi.fn(),
+    sendCommand: vi.fn(),
+  },
+}));
+
+vi.mock('@mantine/modals', () => ({ openConfirmModal: vi.fn() }));
+
+vi.mock('react-i18next', () => ({
+  getI18n: () => ({
+    language: 'en',
+    t: (key: string) => (key === 'devices.modal.justNow' ? 'just now' : key),
+  }),
+}));
+
+vi.mock('./Widget', () => ({
+  Widget: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  loadWidget: vi.fn().mockResolvedValue({
+    title: 'Switch',
+    configuration: { keywordId: 12, invert: false },
+  }),
+  saveWidget: vi.fn(),
+}));
+
+beforeAll(() => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+});
+
+describe('YButton', () => {
+  it('shows the age of the latest acquisition and refreshes it for live updates', async () => {
+    const now = Date.now();
+    const initialDate = new Date(now - 65_000);
+    const liveDate = new Date(now - 125_000);
+    vi.mocked(keywordsApi.getKeywords).mockResolvedValue([]);
+    vi.mocked(keywordsApi.getLatestAcquisition).mockResolvedValue({
+      value: '1',
+      date: initialDate,
+    });
+
+    let acquisitionListener: AcquisitionListener | undefined;
+    const connection = {
+      connected: true,
+      serverCurrentTime: undefined,
+      subscribeToKeywordAcquisitions: vi.fn(
+        (_keywordIds: number[], listener: AcquisitionListener) => {
+          acquisitionListener = listener;
+        }
+      ),
+      subscribeToTaskUpdates: vi.fn(() => vi.fn()),
+    };
+    const store = configureStore({ reducer: (state = {}) => state });
+
+    render(
+      <MantineProvider>
+        <Provider store={store}>
+          <YadomsConnectionContext.Provider value={connection}>
+            <YButton id={1} />
+          </YadomsConnectionContext.Provider>
+        </Provider>
+      </MantineProvider>
+    );
+
+    expect(
+      await screen.findByText(
+        `1 minute ago (${initialDate.toLocaleString('en')})`
+      )
+    ).toBeTruthy();
+
+    act(() => {
+      acquisitionListener?.onReceived({
+        keyword: 12,
+        value: '0',
+        date: liveDate,
+      });
+    });
+
+    expect(
+      await screen.findByText(
+        `2 minutes ago (${liveDate.toLocaleString('en')})`
+      )
+    ).toBeTruthy();
+    expect(loadWidget).toHaveBeenCalled();
+  });
+});

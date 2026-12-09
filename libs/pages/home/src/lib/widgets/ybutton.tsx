@@ -3,6 +3,8 @@ import {
   YadomsConnectionContext,
   Acquisition,
   AcquisitionListener,
+  formatElapsedTime,
+  parseYadomsDate,
 } from '@yadoms/shared';
 import { v4 as uuidv4 } from 'uuid';
 import { Button, Checkbox, Group, Switch, Text } from '@mantine/core';
@@ -27,6 +29,8 @@ interface ButtonState {
   showSentMessage: boolean;
   settingsInvert: boolean;
   settingsAskConfirmation: boolean;
+  lastUpdate?: Date;
+  now: number;
 }
 
 interface ButtonConfiguration {
@@ -69,6 +73,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
   acquisitionListener: ButtonStateAcquisitionListener;
   configuration?: ButtonConfiguration;
   private sentMessageTimeout?: ReturnType<typeof setTimeout>;
+  private elapsedTimeInterval?: ReturnType<typeof setInterval>;
 
   constructor(props: WidgetProps) {
     super(props);
@@ -80,6 +85,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
       showSentMessage: false,
       settingsInvert: false,
       settingsAskConfirmation: false,
+      now: Date.now(),
     };
 
     this.acquisitionListener = new ButtonStateAcquisitionListener(
@@ -95,6 +101,10 @@ class YButton extends Component<WidgetProps, ButtonState> {
   }
 
   async componentDidMount() {
+    this.elapsedTimeInterval = setInterval(
+      () => this.setState({ now: Date.now() }),
+      1000
+    );
     try {
       const widget = await loadWidget<ButtonConfiguration>(this.props);
       this.configuration = widget.configuration;
@@ -114,13 +124,18 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
   componentWillUnmount() {
     clearTimeout(this.sentMessageTimeout);
+    clearInterval(this.elapsedTimeInterval);
   }
 
   private async loadLastState() {
     if (!this.configuration?.keywordId) return;
-    const lastState =
-      ((await keywordsApi.getLatestAcquisition(this.configuration.keywordId))
-        ?.value as number) === 1;
+    const acquisition = await keywordsApi.getLatestAcquisition(
+      this.configuration.keywordId
+    );
+    const lastState = Number(acquisition?.value) === 1;
+    const acquisitionDate = acquisition?.date
+      ? parseYadomsDate(acquisition.date)
+      : undefined;
     console.debug(
       'yButton acquisitions for widget #' + this.props.id,
       lastState
@@ -128,6 +143,10 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
     this.setState({
       isPressed: lastState || false,
+      lastUpdate:
+        acquisitionDate && !isNaN(acquisitionDate.getTime())
+          ? acquisitionDate
+          : undefined,
     });
   }
 
@@ -163,6 +182,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
   private onNewAcquisition(newAcquisition: Acquisition) {
     this.setState({
       isPressed: parseInt(newAcquisition.value) !== 0,
+      lastUpdate: newAcquisition.date,
     });
   }
 
@@ -199,6 +219,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
       title,
       keywordLabel: undefined,
       keywordCapacityName: undefined,
+      lastUpdate: undefined,
     });
 
     this.applyKeywordsToListen();
@@ -282,13 +303,16 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
   private renderToggle() {
     return (
-      <Switch
-        size="xl"
-        onLabel="ON"
-        offLabel="OFF"
-        checked={this.isOn}
-        onChange={this.onClick}
-      />
+      <Group gap="sm" wrap="nowrap">
+        <Switch
+          size="xl"
+          onLabel="ON"
+          offLabel="OFF"
+          checked={this.isOn}
+          onChange={this.onClick}
+        />
+        {this.renderLastUpdate()}
+      </Group>
     );
   }
 
@@ -303,7 +327,26 @@ class YButton extends Component<WidgetProps, ButtonState> {
             {getI18n()?.t('widgets.button.sent') ?? 'Envoyé !'}
           </Text>
         )}
+        {this.renderLastUpdate()}
       </Group>
+    );
+  }
+
+  private renderLastUpdate() {
+    const date = this.state.lastUpdate;
+    if (!date) return null;
+
+    const locale = getI18n()?.language ?? 'en';
+    return (
+      <Text size="xs" c="dimmed">
+        {formatElapsedTime(
+          date,
+          this.state.now,
+          locale,
+          getI18n()?.t('devices.modal.justNow') ?? 'just now'
+        )}{' '}
+        ({date.toLocaleString(locale)})
+      </Text>
     );
   }
 
