@@ -18,12 +18,14 @@ interface KeywordLogState {
   myAcquisitions: Acquisition[];
   keywordIds: number[];
   title: string;
+  hideTitle: boolean;
   keywordFriendlyNames: Map<number, string>;
   keywordLabels: Map<number, string>;
 }
 
 interface KeywordLogConfiguration {
   keywordIds: number[];
+  hideTitle?: boolean;
 }
 
 class KeywordLogAcquisitionListener implements AcquisitionListener {
@@ -55,6 +57,7 @@ class KeywordLog extends Component<WidgetProps, KeywordLogState> {
       myAcquisitions: [],
       keywordIds: [],
       title: '',
+      hideTitle: false,
       keywordFriendlyNames: new Map(),
       keywordLabels: new Map(),
     };
@@ -75,7 +78,10 @@ class KeywordLog extends Component<WidgetProps, KeywordLogState> {
         'keywordLog configuration for widget #' + this.props.id,
         this.configuration
       );
-      this.setState({ title: widget.title });
+      this.setState({
+        title: widget.title,
+        hideTitle: widget.configuration?.hideTitle ?? false,
+      });
       await this.applyKeywords(this.configuration.keywordIds ?? []);
     } catch (error) {
       console.error('Failed to load configuration:', error);
@@ -160,19 +166,24 @@ class KeywordLog extends Component<WidgetProps, KeywordLogState> {
     });
   }
 
-  private async handleSettingsChanged(keywordIds: number[], title: string) {
+  private async handleSettingsChanged(
+    keywordIds: number[],
+    title: string,
+    hideTitle: boolean
+  ) {
     if (!this.configuration)
       throw new Error('Widget configuration is not loaded');
 
     const newConfiguration: KeywordLogConfiguration = {
       ...this.configuration,
       keywordIds,
+      hideTitle,
     };
     await saveWidget(this.props, { title, configuration: newConfiguration });
     if (this.props.creation) return;
 
     this.configuration = newConfiguration;
-    this.setState({ title });
+    this.setState({ title, hideTitle });
 
     try {
       await this.applyKeywords(keywordIds);
@@ -200,6 +211,7 @@ class KeywordLog extends Component<WidgetProps, KeywordLogState> {
         id={this.props.id}
         title={this.state.title}
         defaultTitle={this.defaultTitle}
+        hideTitle={this.state.hideTitle}
         keywordIds={this.state.keywordIds}
         showDeviceStatus={false}
         onSettingsClick={this.handleSettingsClick}
@@ -210,7 +222,7 @@ class KeywordLog extends Component<WidgetProps, KeywordLogState> {
         onDelete={this.props.onDelete}
       >
         <div style={{ margin: '10px', height: '100%', width: '100%' }}>
-          <h2>{this.displayedTitle}</h2>
+          {!this.state.hideTitle && <h2>{this.displayedTitle}</h2>}
           <div style={{ height: '200px', overflowY: 'auto' }}>
             {this.state.myAcquisitions.map((acq) => (
               <p

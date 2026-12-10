@@ -162,6 +162,27 @@ describe('ClockWidget', () => {
 
     expect(creation.onCreate).toHaveBeenCalledWith('', {
       displayStyle: 'analog',
+      hideTitle: false,
     });
+  });
+
+  it('hides the title when hideTitle is true', async () => {
+    vi.mocked(widgetsApi.getWidget<ClockConfiguration>).mockResolvedValue({
+      title: 'Horloge cachée',
+      configuration: { displayStyle: 'digital', hideTitle: true },
+    });
+
+    render(
+      <MantineProvider>
+        <ClockWidget id={4} />
+      </MantineProvider>
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByText('14:30:15')).toBeTruthy();
   });
 });

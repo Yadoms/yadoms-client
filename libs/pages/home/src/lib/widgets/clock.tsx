@@ -8,10 +8,12 @@ export type ClockDisplayStyle = 'analog' | 'digital';
 
 export interface ClockConfiguration {
   displayStyle: ClockDisplayStyle;
+  hideTitle?: boolean;
 }
 
 interface ClockState {
   title: string;
+  hideTitle: boolean;
   displayStyle: ClockDisplayStyle;
   settingsDisplayStyle: ClockDisplayStyle;
   now: number;
@@ -106,6 +108,7 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
 
     this.state = {
       title: '',
+      hideTitle: false,
       displayStyle: 'digital',
       settingsDisplayStyle: 'digital',
       now: getServerNow(),
@@ -131,6 +134,7 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
       const displayStyle = widget.configuration?.displayStyle ?? 'digital';
       this.setState({
         title: widget.title,
+        hideTitle: widget.configuration?.hideTitle ?? false,
         displayStyle,
         settingsDisplayStyle: displayStyle,
       });
@@ -158,10 +162,15 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
     });
   }
 
-  private async handleSettingsChanged(_keywordIds: number[], title: string) {
+  private async handleSettingsChanged(
+    _keywordIds: number[],
+    title: string,
+    hideTitle: boolean
+  ) {
     const newConfiguration: ClockConfiguration = {
       ...(this.configuration ?? {}),
       displayStyle: this.state.settingsDisplayStyle,
+      hideTitle,
     };
     await saveWidget(this.props, { title, configuration: newConfiguration });
     if (this.props.creation) return;
@@ -169,6 +178,7 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
     this.configuration = newConfiguration;
     this.setState({
       title,
+      hideTitle,
       displayStyle: newConfiguration.displayStyle,
     });
   }
@@ -217,6 +227,7 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
         id={this.props.id}
         title={this.state.title}
         defaultTitle={this.defaultTitle}
+        hideTitle={this.state.hideTitle}
         hasKeywords={false}
         showDeviceStatus={false}
         onSettingsChanged={this.handleSettingsChanged}
@@ -228,7 +239,7 @@ export class ClockWidget extends Component<WidgetProps, ClockState> {
         onDelete={this.props.onDelete}
       >
         <div style={{ margin: '10px', height: '100%', width: '100%' }}>
-          <h2>{this.displayedTitle}</h2>
+          {!this.state.hideTitle && <h2>{this.displayedTitle}</h2>}
           <Stack align="center" gap="xs" py="xs" style={{ width: '100%' }}>
             <Text size="xs" c="dimmed" ta="center">
               {formattedDate}

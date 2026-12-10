@@ -162,7 +162,56 @@ describe('Widget', () => {
     expect((saveButton as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(saveButton);
-    expect(onSettingsChanged).toHaveBeenCalledWith([], '');
+    expect(onSettingsChanged).toHaveBeenCalledWith([], '', false);
+  });
+
+  it('should disable the Title field when Hide is checked and pass hideTitle on save', async () => {
+    const onSettingsChanged = vi.fn().mockResolvedValue(undefined);
+    render(
+      <MantineProvider>
+        <Widget
+          creation={makeCreation()}
+          hasKeywords={false}
+          title="Mon titre"
+          onSettingsChanged={onSettingsChanged}
+        />
+      </MantineProvider>
+    );
+
+    const titleInput = (await screen.findByLabelText('Title')) as HTMLInputElement;
+    const hideCheckbox = screen.getByLabelText('Hide') as HTMLInputElement;
+
+    expect(titleInput.disabled).toBe(false);
+    expect(hideCheckbox.checked).toBe(false);
+
+    fireEvent.click(hideCheckbox);
+    expect(hideCheckbox.checked).toBe(true);
+    expect(titleInput.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSettingsChanged).toHaveBeenCalledWith([], 'Mon titre', true);
+  });
+
+  it('should initialize Hide checkbox and disabled Title from hideTitle prop', async () => {
+    render(
+      <MantineProvider>
+        <Widget
+          id={1}
+          editMode
+          hasKeywords={false}
+          title="Mon titre"
+          hideTitle
+        />
+      </MantineProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Paramètres' }));
+
+    const titleInput = (await screen.findByLabelText('Title')) as HTMLInputElement;
+    const hideCheckbox = screen.getByLabelText('Hide') as HTMLInputElement;
+
+    expect(hideCheckbox.checked).toBe(true);
+    expect(titleInput.disabled).toBe(true);
   });
 });
 

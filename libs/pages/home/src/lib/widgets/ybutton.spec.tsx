@@ -135,4 +135,37 @@ describe('YButton', () => {
 
     expect(await screen.findByText('1 minute ago')).toBeTruthy();
   });
+
+  it('hides the title when hideTitle is true', async () => {
+    vi.mocked(loadWidget).mockResolvedValueOnce({
+      title: 'Hidden Switch',
+      configuration: { keywordId: 12, invert: false, hideTitle: true },
+    });
+    vi.mocked(keywordsApi.getKeywords).mockResolvedValue([]);
+    vi.mocked(keywordsApi.getLatestAcquisition).mockResolvedValue({
+      value: '1',
+      date: new Date(),
+    });
+
+    const connection = {
+      connected: true,
+      serverCurrentTime: undefined,
+      subscribeToKeywordAcquisitions: vi.fn(),
+      subscribeToTaskUpdates: vi.fn(() => vi.fn()),
+    };
+    const store = configureStore({ reducer: (state = {}) => state });
+
+    render(
+      <MantineProvider>
+        <Provider store={store}>
+          <YadomsConnectionContext.Provider value={connection}>
+            <YButton id={3} />
+          </YadomsConnectionContext.Provider>
+        </Provider>
+      </MantineProvider>
+    );
+
+    expect(await screen.findByText('just now')).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
 });

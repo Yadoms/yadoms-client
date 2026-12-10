@@ -7,6 +7,7 @@ import {
   Select,
   Button,
   ActionIcon,
+  Checkbox,
   Group,
   Input,
   Stack,
@@ -44,6 +45,7 @@ export interface WidgetProps {
   creation?: WidgetCreation;
   title?: string;
   defaultTitle?: string;
+  hideTitle?: boolean;
   keywordId?: number;
   keywordIds?: number[];
   keywordCapacities?: string[];
@@ -52,7 +54,8 @@ export interface WidgetProps {
   showDeviceStatus?: boolean;
   onSettingsChanged?: (
     keywordIds: number[],
-    title: string
+    title: string,
+    hideTitle: boolean
   ) => Promise<void> | void;
   onSettingsClick?: () => void;
   renderSettings?: (
@@ -123,6 +126,7 @@ export function SettingsButton({
 interface WidgetState {
   settingsModalOpen: boolean;
   title: string;
+  hideTitle: boolean;
   selectedKeywords: (number | null)[];
   keywordsOptions: { value: string; label: string; capacityName: string }[];
   saving: boolean;
@@ -162,6 +166,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     this.state = {
       settingsModalOpen: false,
       title: '',
+      hideTitle: false,
       selectedKeywords: [null],
       keywordsOptions: [],
       saving: false,
@@ -315,6 +320,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     this.setState({
       settingsModalOpen: true,
       title: this.props.title ?? '',
+      hideTitle: this.props.hideTitle ?? false,
       selectedKeywords: this.initialKeywords(),
       saveError: null,
     });
@@ -383,7 +389,11 @@ export class Widget extends Component<WidgetProps, WidgetState> {
 
     this.setState({ saving: true, saveError: null });
     try {
-      await this.props.onSettingsChanged?.(keywordIds, this.state.title.trim());
+      await this.props.onSettingsChanged?.(
+        keywordIds,
+        this.state.title.trim(),
+        this.state.hideTitle
+      );
       this.setState({ saving: false, settingsModalOpen: false });
     } catch (err) {
       console.error('Failed to save widget settings', err);
@@ -410,14 +420,26 @@ export class Widget extends Component<WidgetProps, WidgetState> {
             title="Widget settings"
           >
             <Stack gap="xs">
-              <TextInput
-                label="Title"
-                value={this.state.title}
-                onChange={(event) =>
-                  this.setState({ title: event.currentTarget.value })
-                }
-                placeholder={this.props.defaultTitle}
-              />
+              <Group align="flex-end" gap="sm" wrap="nowrap">
+                <TextInput
+                  style={{ flex: 1 }}
+                  label="Title"
+                  value={this.state.title}
+                  onChange={(event) =>
+                    this.setState({ title: event.currentTarget.value })
+                  }
+                  placeholder={this.props.defaultTitle}
+                  disabled={this.state.hideTitle}
+                />
+                <Checkbox
+                  mb={8}
+                  label="Hide"
+                  checked={this.state.hideTitle}
+                  onChange={(event) =>
+                    this.setState({ hideTitle: event.currentTarget.checked })
+                  }
+                />
+              </Group>
               {this.hasKeywords && (
                 <>
                   <Input.Label>

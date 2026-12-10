@@ -26,6 +26,7 @@ const SENT_MESSAGE_DURATION_MS = 2000;
 interface ButtonState {
   isPressed: boolean;
   title: string;
+  hideTitle: boolean;
   keywordLabel?: string;
   keywordCapacityName?: string;
   showSentMessage: boolean;
@@ -37,6 +38,7 @@ interface ButtonState {
 
 interface ButtonConfiguration {
   keywordId: number;
+  hideTitle?: boolean;
   askConfirmation?: boolean;
   invert: boolean;
   kind: {
@@ -85,6 +87,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
     this.state = {
       isPressed: false,
       title: '',
+      hideTitle: false,
       showSentMessage: false,
       settingsInvert: false,
       settingsAskConfirmation: false,
@@ -118,7 +121,10 @@ class YButton extends Component<WidgetProps, ButtonState> {
         'yButton configuration for widget #' + this.props.id,
         this.configuration
       );
-      this.setState({ title: widget.title });
+      this.setState({
+        title: widget.title,
+        hideTitle: widget.configuration?.hideTitle ?? false,
+      });
       await Promise.all([this.loadKeyword(), this.loadLastState()]);
     } catch (error) {
       console.error('Failed to load configuration:', error);
@@ -208,7 +214,11 @@ class YButton extends Component<WidgetProps, ButtonState> {
     });
   }
 
-  private async handleSettingsChanged(keywordIds: number[], title: string) {
+  private async handleSettingsChanged(
+    keywordIds: number[],
+    title: string,
+    hideTitle: boolean
+  ) {
     if (!this.configuration)
       throw new Error('Widget configuration is not loaded');
 
@@ -217,6 +227,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
       keywordId: keywordIds[0],
       invert: this.state.settingsInvert,
       askConfirmation: this.state.settingsAskConfirmation,
+      hideTitle,
     };
     await saveWidget(this.props, { title, configuration: newConfiguration });
     if (this.props.creation) return;
@@ -224,6 +235,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
     this.configuration = newConfiguration;
     this.setState({
       title,
+      hideTitle,
       keywordLabel: undefined,
       keywordCapacityName: undefined,
       lastUpdate: undefined,
@@ -392,6 +404,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
         id={this.props.id}
         title={this.state.title}
         defaultTitle={this.state.keywordLabel}
+        hideTitle={this.state.hideTitle}
         keywordId={this.configuration?.keywordId}
         keywordCapacities={['switch', 'event']}
         keywordAccessMode={AccessMode.GetSet}
@@ -404,7 +417,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
         onDelete={this.props.onDelete}
       >
         <div style={{ margin: '10px', height: '100%', width: '100%' }}>
-          <h2>{this.displayedTitle}</h2>
+          {!this.state.hideTitle && <h2>{this.displayedTitle}</h2>}
           {this.isPushButton ? this.renderPushButton() : this.renderToggle()}
         </div>
       </Widget>
