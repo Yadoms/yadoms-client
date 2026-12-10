@@ -49,7 +49,12 @@
 
 .card {
   border-radius: 12px;
-  box-shadow: 0 1px 2px var(--mantine-color-blue-light-color);
+  background-color: light-dark(
+    var(--mantine-color-gray-2),
+    var(--mantine-color-dark-6)
+  );
+  border: 1px solid
+    light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
   overflow: hidden;
 
   padding: 12px;
