@@ -154,7 +154,14 @@
   "widgets": {
     "types": {
       "switch": "Switch",
-      "keywordLog": "Keyword log"
+      "keywordLog": "Keyword log",
+      "clock": "Clock"
+    },
+    "clock": {
+      "defaultTitle": "System time",
+      "displayStyle": "Display style",
+      "analog": "Analog",
+      "digital": "Digital"
     },
     "button": {
       "push": "Send",

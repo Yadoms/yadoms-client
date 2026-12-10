@@ -1,6 +1,7 @@
 import { ComponentType } from 'react';
 import YButton from './ybutton';
 import KeywordLog from './keywordLog';
+import ClockWidget from './clock';
 import { WidgetProps } from './Widget';
 
 export interface WidgetTypeDefinition {
@@ -20,5 +21,10 @@ export const widgetTypes: Record<string, WidgetTypeDefinition> = {
     component: KeywordLog,
     size: 'wide',
     defaultConfiguration: { keywordIds: [] },
+  },
+  clock: {
+    component: ClockWidget,
+    size: 'small',
+    defaultConfiguration: { displayStyle: 'digital' },
   },
 };

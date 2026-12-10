@@ -48,6 +48,7 @@ export interface WidgetProps {
   keywordIds?: number[];
   keywordCapacities?: string[];
   keywordAccessMode?: AccessMode;
+  hasKeywords?: boolean;
   showDeviceStatus?: boolean;
   onSettingsChanged?: (
     keywordIds: number[],
@@ -199,6 +200,10 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     this.context?.subscribeToKeywordAcquisitions([], this.deviceStatusListener);
   }
 
+  private get hasKeywords() {
+    return this.props.hasKeywords ?? true;
+  }
+
   private get showDeviceStatus() {
     return this.props.showDeviceStatus ?? true;
   }
@@ -313,7 +318,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
       selectedKeywords: this.initialKeywords(),
       saveError: null,
     });
-    if (this.state.keywordsOptions.length === 0) {
+    if (this.hasKeywords && this.state.keywordsOptions.length === 0) {
       await this.loadKeywords();
     }
 
@@ -371,10 +376,10 @@ export class Widget extends Component<WidgetProps, WidgetState> {
   }
 
   private async saveSettings() {
-    const keywordIds = this.state.selectedKeywords.filter(
-      (kw): kw is number => kw !== null
-    );
-    if (keywordIds.length === 0) return;
+    const keywordIds = this.hasKeywords
+      ? this.state.selectedKeywords.filter((kw): kw is number => kw !== null)
+      : [];
+    if (this.hasKeywords && keywordIds.length === 0) return;
 
     this.setState({ saving: true, saveError: null });
     try {
@@ -393,7 +398,8 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     const sizeClass = this.props.size === 'wide' ? classes.wide : classes.small;
     const { selectedKeywords } = this.state;
     const canRemove = selectedKeywords.length > 1;
-    const hasSelectedKeyword = selectedKeywords.some((kw) => kw !== null);
+    const hasSelectedKeyword =
+      !this.hasKeywords || selectedKeywords.some((kw) => kw !== null);
 
     return (
       <div className={classNames(classes.card, sizeClass)}>
@@ -412,41 +418,45 @@ export class Widget extends Component<WidgetProps, WidgetState> {
                 }
                 placeholder={this.props.defaultTitle}
               />
-              <Input.Label>
-                {this.isMultiKeywords ? 'Equipements' : 'Equipement'}
-              </Input.Label>
-              {selectedKeywords.map((keyword, index) => (
-                <Group key={index} gap="xs" wrap="nowrap">
-                  <Select
-                    style={{ flex: 1 }}
-                    data={this.optionsFor(index)}
-                    value={keyword !== null ? String(keyword) : null}
-                    onChange={(val) => this.handleKeywordChange(index, val)}
-                    placeholder="Choose a keyword"
-                    searchable
-                  />
+              {this.hasKeywords && (
+                <>
+                  <Input.Label>
+                    {this.isMultiKeywords ? 'Equipements' : 'Equipement'}
+                  </Input.Label>
+                  {selectedKeywords.map((keyword, index) => (
+                    <Group key={index} gap="xs" wrap="nowrap">
+                      <Select
+                        style={{ flex: 1 }}
+                        data={this.optionsFor(index)}
+                        value={keyword !== null ? String(keyword) : null}
+                        onChange={(val) => this.handleKeywordChange(index, val)}
+                        placeholder="Choose a keyword"
+                        searchable
+                      />
+                      {this.isMultiKeywords && (
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          aria-label="Remove keyword"
+                          title="Remove keyword"
+                          disabled={!canRemove}
+                          onClick={() => this.removeKeyword(index)}
+                        >
+                          <IconTrash size={18} />
+                        </ActionIcon>
+                      )}
+                    </Group>
+                  ))}
                   {this.isMultiKeywords && (
-                    <ActionIcon
-                      variant="subtle"
-                      color="red"
-                      aria-label="Remove keyword"
-                      title="Remove keyword"
-                      disabled={!canRemove}
-                      onClick={() => this.removeKeyword(index)}
+                    <Button
+                      variant="light"
+                      leftSection={<IconPlus size={16} />}
+                      onClick={this.addKeyword}
                     >
-                      <IconTrash size={18} />
-                    </ActionIcon>
+                      Add keyword
+                    </Button>
                   )}
-                </Group>
-              ))}
-              {this.isMultiKeywords && (
-                <Button
-                  variant="light"
-                  leftSection={<IconPlus size={16} />}
-                  onClick={this.addKeyword}
-                >
-                  Add keyword
-                </Button>
+                </>
               )}
               {this.props.renderSettings?.(this.selectedKeywordCapacities())}
             </Stack>

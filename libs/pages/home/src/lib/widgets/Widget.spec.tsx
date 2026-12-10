@@ -141,6 +141,29 @@ describe('Widget', () => {
     fireEvent.click(screen.getByRole('button', { name: /supprimer/i }));
     expect(onDelete).toHaveBeenCalled();
   });
+
+  it('should allow saving without keywords when hasKeywords is false', async () => {
+    const onSettingsChanged = vi.fn().mockResolvedValue(undefined);
+    render(
+      <MantineProvider>
+        <Widget
+          creation={makeCreation()}
+          hasKeywords={false}
+          defaultTitle="Heure système"
+          onSettingsChanged={onSettingsChanged}
+        />
+      </MantineProvider>
+    );
+
+    expect(await screen.findByText('Widget settings')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Choose a keyword')).toBeNull();
+
+    const saveButton = screen.getByRole('button', { name: 'Save' });
+    expect((saveButton as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(saveButton);
+    expect(onSettingsChanged).toHaveBeenCalledWith([], '');
+  });
 });
 
 describe('saveWidget', () => {

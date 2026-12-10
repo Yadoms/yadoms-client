@@ -154,7 +154,14 @@
   "widgets": {
     "types": {
       "switch": "Interrupteur",
-      "keywordLog": "Journal de valeurs"
+      "keywordLog": "Journal de valeurs",
+      "clock": "Horloge"
+    },
+    "clock": {
+      "defaultTitle": "Heure système",
+      "displayStyle": "Style d'affichage",
+      "analog": "Analogique",
+      "digital": "Numérique"
     },
     "button": {
       "push": "Envoyer",
