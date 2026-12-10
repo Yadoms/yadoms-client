@@ -155,13 +155,18 @@
     "types": {
       "switch": "Switch",
       "keywordLog": "Keyword log",
-      "clock": "Clock"
+      "clock": "Clock",
+      "thermometer": "Thermometer"
     },
     "clock": {
       "defaultTitle": "System time",
       "displayStyle": "Display style",
       "analog": "Analog",
       "digital": "Digital"
+    },
+    "thermometer": {
+      "minimum": "Minimum",
+      "maximum": "Maximum"
     },
     "button": {
       "push": "Send",

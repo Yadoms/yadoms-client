@@ -155,13 +155,18 @@
     "types": {
       "switch": "Interrupteur",
       "keywordLog": "Journal de valeurs",
-      "clock": "Horloge"
+      "clock": "Horloge",
+      "thermometer": "Thermomètre"
     },
     "clock": {
       "defaultTitle": "Heure système",
       "displayStyle": "Style d'affichage",
       "analog": "Analogique",
       "digital": "Numérique"
+    },
+    "thermometer": {
+      "minimum": "Minimum",
+      "maximum": "Maximum"
     },
     "button": {
       "push": "Envoyer",

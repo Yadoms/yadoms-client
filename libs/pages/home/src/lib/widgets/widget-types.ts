@@ -2,6 +2,7 @@ import { ComponentType } from 'react';
 import YButton from './ybutton';
 import KeywordLog from './keywordLog';
 import ClockWidget from './clock';
+import ThermometerWidget from './thermometer';
 import { WidgetProps } from './Widget';
 
 export interface WidgetTypeDefinition {
@@ -26,5 +27,10 @@ export const widgetTypes: Record<string, WidgetTypeDefinition> = {
     component: ClockWidget,
     size: 'small',
     defaultConfiguration: { displayStyle: 'digital' },
+  },
+  thermometer: {
+    component: ThermometerWidget,
+    size: 'small',
+    defaultConfiguration: { minimum: 0, maximum: 40 },
   },
 };

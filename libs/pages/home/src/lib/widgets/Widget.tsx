@@ -49,6 +49,7 @@ export interface WidgetProps {
   keywordId?: number;
   keywordIds?: number[];
   keywordCapacities?: string[];
+  keywordUnits?: string[];
   keywordAccessMode?: AccessMode;
   hasKeywords?: boolean;
   showDeviceStatus?: boolean;
@@ -303,6 +304,13 @@ export class Widget extends Component<WidgetProps, WidgetState> {
           (keyword) =>
             !this.props.keywordAccessMode ||
             keyword.accessMode === this.props.keywordAccessMode
+        )
+        .filter(
+          (keyword) =>
+            !this.props.keywordUnits?.length ||
+            this.props.keywordUnits.some((unit) =>
+              String(keyword.units).endsWith(unit)
+            )
         )
         .map((k) => ({
           value: String(k.id),
