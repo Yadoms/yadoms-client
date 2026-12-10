@@ -1,5 +1,6 @@
 import { createContext, useEffect, useRef, useState } from 'react';
 import { parseYadomsDate } from '../yadoms-utils';
+import { syncServerTime, updateServerTimeOffset } from './server-time';
 
 export interface Acquisition {
   date: Date;
@@ -185,11 +186,19 @@ export const YadomsConnectionContextProvider = ({ children }: any) => {
 
   const ws = useRef<YadomsWebSocketConnection | null>(null);
   useEffect(() => {
+    void syncServerTime();
+
     const yadomsWebSocketConnection = new YadomsWebSocketConnection();
-    yadomsWebSocketConnection.onConnected = (connected: boolean) =>
+    yadomsWebSocketConnection.onConnected = (connected: boolean) => {
       setConnected(connected);
-    yadomsWebSocketConnection.onServerCurrenTime = (serverTime: Date) =>
+      if (connected) {
+        void syncServerTime();
+      }
+    };
+    yadomsWebSocketConnection.onServerCurrenTime = (serverTime: Date) => {
       setServerCurrentTime(serverTime);
+      updateServerTimeOffset(serverTime);
+    };
 
     ws.current = yadomsWebSocketConnection;
 

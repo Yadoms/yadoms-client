@@ -23,8 +23,10 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import {
+  getServerNow,
   InlineEdit,
   PluginIcon,
+  subscribeServerTimeOffset,
   YadomsConnectionContext,
 } from '@yadoms/shared';
 import {
@@ -573,10 +575,15 @@ function useLiveAcquisitions(keywords: KeywordEntity[] | undefined) {
 }
 
 function useNow(refreshMs: number) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(getServerNow);
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), refreshMs);
-    return () => clearInterval(timer);
+    const update = () => setNow(getServerNow());
+    const unsubscribe = subscribeServerTimeOffset(update);
+    const timer = setInterval(update, refreshMs);
+    return () => {
+      unsubscribe();
+      clearInterval(timer);
+    };
   }, [refreshMs]);
   return now;
 }

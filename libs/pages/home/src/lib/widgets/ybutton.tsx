@@ -4,7 +4,9 @@ import {
   Acquisition,
   AcquisitionListener,
   formatElapsedTime,
+  getServerNow,
   parseYadomsDate,
+  subscribeServerTimeOffset,
 } from '@yadoms/shared';
 import { v4 as uuidv4 } from 'uuid';
 import { Button, Checkbox, Group, Switch, Text } from '@mantine/core';
@@ -74,6 +76,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
   configuration?: ButtonConfiguration;
   private sentMessageTimeout?: ReturnType<typeof setTimeout>;
   private elapsedTimeInterval?: ReturnType<typeof setInterval>;
+  private unsubscribeServerTime?: () => void;
 
   constructor(props: WidgetProps) {
     super(props);
@@ -85,7 +88,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
       showSentMessage: false,
       settingsInvert: false,
       settingsAskConfirmation: false,
-      now: Date.now(),
+      now: getServerNow(),
     };
 
     this.acquisitionListener = new ButtonStateAcquisitionListener(
@@ -101,8 +104,11 @@ class YButton extends Component<WidgetProps, ButtonState> {
   }
 
   async componentDidMount() {
+    this.unsubscribeServerTime = subscribeServerTimeOffset(() =>
+      this.setState({ now: getServerNow() })
+    );
     this.elapsedTimeInterval = setInterval(
-      () => this.setState({ now: Date.now() }),
+      () => this.setState({ now: getServerNow() }),
       1000
     );
     try {
@@ -125,6 +131,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
   componentWillUnmount() {
     clearTimeout(this.sentMessageTimeout);
     clearInterval(this.elapsedTimeInterval);
+    this.unsubscribeServerTime?.();
   }
 
   private async loadLastState() {

@@ -2,7 +2,12 @@ import { act, render, screen } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { AcquisitionListener, YadomsConnectionContext } from '@yadoms/shared';
+import {
+  AcquisitionListener,
+  resetServerTimeOffset,
+  updateServerTimeOffset,
+  YadomsConnectionContext,
+} from '@yadoms/shared';
 import { keywordsApi } from '@yadoms/domain/keywords';
 import YButton from './ybutton';
 import { loadWidget } from './Widget';
@@ -48,6 +53,10 @@ beforeAll(() => {
 });
 
 describe('YButton', () => {
+  afterEach(() => {
+    resetServerTimeOffset();
+  });
+
   it('shows the age of the latest acquisition and refreshes it for live updates', async () => {
     const now = Date.now();
     const initialDate = new Date(now - 65_000);
@@ -93,5 +102,37 @@ describe('YButton', () => {
 
     expect(await screen.findByText('2 minutes ago')).toBeTruthy();
     expect(loadWidget).toHaveBeenCalled();
+  });
+
+  it('uses server time offset when client and server are in different timezones', async () => {
+    // Client is 10 hours ahead of server
+    const serverNow = Date.now() - 10 * 3600 * 1000;
+    updateServerTimeOffset(new Date(serverNow));
+
+    vi.mocked(keywordsApi.getKeywords).mockResolvedValue([]);
+    vi.mocked(keywordsApi.getLatestAcquisition).mockResolvedValue({
+      value: '1',
+      date: new Date(serverNow - 65_000),
+    });
+
+    const connection = {
+      connected: true,
+      serverCurrentTime: undefined,
+      subscribeToKeywordAcquisitions: vi.fn(),
+      subscribeToTaskUpdates: vi.fn(() => vi.fn()),
+    };
+    const store = configureStore({ reducer: (state = {}) => state });
+
+    render(
+      <MantineProvider>
+        <Provider store={store}>
+          <YadomsConnectionContext.Provider value={connection}>
+            <YButton id={2} />
+          </YadomsConnectionContext.Provider>
+        </Provider>
+      </MantineProvider>
+    );
+
+    expect(await screen.findByText('1 minute ago')).toBeTruthy();
   });
 });
