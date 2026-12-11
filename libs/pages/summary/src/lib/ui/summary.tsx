@@ -23,9 +23,9 @@ import { useQuery } from '@tanstack/react-query';
 export function formatDatabaseSize(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 octets';
   if (bytes < 1024) {
-    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(bytes)} ${
-      bytes === 1 ? 'octet' : 'octets'
-    }`;
+    return `${new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 0,
+    }).format(bytes)} ${bytes === 1 ? 'octet' : 'octets'}`;
   }
 
   const units = ['Ko', 'Mo', 'Go', 'To'];
@@ -58,13 +58,8 @@ function renderSystemValue(
     if (!isNaN(startupDate.getTime())) {
       return (
         <Text size="sm">
-          {formatElapsedTime(
-            startupDate,
-            getServerNow(),
-            locale,
-            justNow
-          )}{' '}
-          ({startupDate.toLocaleString(locale)})
+          {formatElapsedTime(startupDate, getServerNow(), locale, justNow)} (
+          {startupDate.toLocaleString(locale)})
         </Text>
       );
     }
@@ -80,7 +75,12 @@ function renderSystemValue(
     return (
       <Text size="sm">
         {serverCurrentTime.toLocaleString(locale)}
-        <Text size="xs" c="dimmed" component="span" style={{ display: 'block' }}>
+        <Text
+          size="xs"
+          c="dimmed"
+          component="span"
+          style={{ display: 'block' }}
+        >
           {timezoneName}
         </Text>
       </Text>
