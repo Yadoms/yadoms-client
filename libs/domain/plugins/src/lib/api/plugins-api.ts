@@ -126,7 +126,7 @@ class PluginsApi {
         data ?? {}
       );
       // Location header format : "tasks/{GUID}"
-      const location: string | undefined = response.headers?.location;
+      const location: string | undefined = response.headers?.['location'];
       const taskId = location?.match(/tasks\/([^/?#]+)/)?.[1];
       if (!taskId)
         console.warn(

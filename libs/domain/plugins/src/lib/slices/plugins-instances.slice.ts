@@ -37,7 +37,7 @@ export interface PluginsInstancesEntity {
 }
 
 export interface PluginsInstancesState
-  extends EntityState<PluginsInstancesEntity> {
+  extends EntityState<PluginsInstancesEntity, number> {
   loadingStatus: 'not loaded' | 'loading' | 'loaded' | 'error';
   error: string | undefined | null;
   paging: Paging;

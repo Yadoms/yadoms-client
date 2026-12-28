@@ -54,5 +54,5 @@ export function CustomCheckboxSection(props: CustomCheckboxSectionProps) {
 }
 
 function getValueByPath<T>(obj: T, path: string): any {
-  return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+  return path.split('.').reduce<any>((acc, part) => acc && acc[part], obj);
 }

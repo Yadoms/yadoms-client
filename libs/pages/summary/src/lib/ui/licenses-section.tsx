@@ -18,7 +18,11 @@ interface ThirdPartyComponent {
 }
 
 const BACKEND_COMPONENTS: ThirdPartyComponent[] = [
-  { name: 'yadoms-shared', license: 'LGPL-3.0', scope: 'Yadoms Shared Library' },
+  {
+    name: 'yadoms-shared',
+    license: 'LGPL-3.0',
+    scope: 'Yadoms Shared Library',
+  },
   { name: 'Boost', license: 'BSL-1.0' },
   { name: 'OpenSSL', license: 'Apache-2.0' },
   { name: 'oatpp / oatpp-websocket / oatpp-openssl', license: 'Apache-2.0' },
@@ -33,22 +37,40 @@ const BACKEND_COMPONENTS: ThirdPartyComponent[] = [
   { name: 'zlib', license: 'Zlib' },
   { name: 'SQLite', license: 'Public Domain' },
   { name: 'OpenZWave', license: 'LGPL-3.0', scope: 'ZWave plugin' },
-  { name: 'hidapi', license: 'GPL-3.0 / BSD / HIDAPI', scope: 'StreamDeck plugin' },
-  { name: 'OpenCV', license: 'Apache-2.0 / BSD-3-Clause', scope: 'StreamDeck plugin' },
-  { name: 'libpifacedigital / libmcp23s17', license: 'GPL-3.0+', scope: 'Piface2 plugin' },
+  {
+    name: 'hidapi',
+    license: 'GPL-3.0 / BSD / HIDAPI',
+    scope: 'StreamDeck plugin',
+  },
+  {
+    name: 'OpenCV',
+    license: 'Apache-2.0 / BSD-3-Clause',
+    scope: 'StreamDeck plugin',
+  },
+  {
+    name: 'libpifacedigital / libmcp23s17',
+    license: 'GPL-3.0+',
+    scope: 'Piface2 plugin',
+  },
   { name: 'Gammu', license: 'GPL-2.0', scope: 'SmsDialer plugin' },
   { name: 'Python 3', license: 'PSF-2.0', scope: 'yPython3 interpreter' },
 ];
 
 const FRONTEND_COMPONENTS: ThirdPartyComponent[] = [
   { name: 'React & React DOM', license: 'MIT' },
-  { name: 'Mantine (@mantine/core, dates, form, hooks, modals, notifications)', license: 'MIT' },
+  {
+    name: 'Mantine (@mantine/core, dates, form, hooks, modals, notifications)',
+    license: 'MIT',
+  },
   { name: 'Mantine React Table', license: 'MIT' },
   { name: 'Redux Toolkit & React Redux', license: 'MIT' },
   { name: 'TanStack React Query', license: 'MIT' },
   { name: 'React Router DOM', license: 'MIT' },
   { name: 'Axios', license: 'MIT' },
-  { name: 'i18next & react-i18next & i18next-browser-languagedetector', license: 'MIT' },
+  {
+    name: 'i18next & react-i18next & i18next-browser-languagedetector',
+    license: 'MIT',
+  },
   { name: 'Leaflet', license: 'BSD-2-Clause' },
   { name: 'Tabler Icons React', license: 'MIT' },
   { name: 'Emotion (@emotion/react)', license: 'MIT' },

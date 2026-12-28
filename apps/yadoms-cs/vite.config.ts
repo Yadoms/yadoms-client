@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 export default defineConfig({
+  root: __dirname,
   cacheDir: '../../node_modules/.vite/yadoms-cs',
 
   server: {
@@ -18,6 +19,10 @@ export default defineConfig({
 
   plugins: [react(), nxViteTsPaths()],
 
+  build: {
+    outDir: '../../dist/apps/yadoms-cs',
+  },
+
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [
@@ -28,6 +33,7 @@ export default defineConfig({
   // },
 
   test: {
+    passWithNoTests: true,
     globals: true,
     cache: {
       dir: '../../node_modules/.vitest',

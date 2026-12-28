@@ -29,15 +29,17 @@ export interface AvailablePluginsEntity {
 }
 
 export interface AvailablePluginsState
-  extends EntityState<AvailablePluginsEntity> {
+  extends EntityState<AvailablePluginsEntity, string> {
   loadingStatus: 'not loaded' | 'loading' | 'loaded' | 'error';
   error: string | undefined | null;
 }
 
-export const availablePluginsAdapter =
-  createEntityAdapter<AvailablePluginsEntity>({
-    selectId: (availablePlugins) => availablePlugins.type,
-  });
+export const availablePluginsAdapter = createEntityAdapter<
+  AvailablePluginsEntity,
+  string
+>({
+  selectId: (availablePlugins) => availablePlugins.type,
+});
 
 /**
  * Export an effect using createAsyncThunk from

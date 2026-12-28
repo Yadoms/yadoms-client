@@ -12,7 +12,6 @@ import {
 } from '@mantine/core';
 import {
   IconAdjustments,
-  IconAt,
   IconDevices2,
   IconHome2,
   IconHomeCog,
@@ -85,7 +84,6 @@ const linksData = [
   { icon: IconMailForward, label: 'recipients', route: '/' },
   { icon: IconAdjustments, label: 'install-and-update', route: '/' },
   { icon: IconHomeCog, label: 'maintenance', route: '/' },
-  { icon: IconAt, label: 'about', route: '/' },
 ];
 
 function MainAppShell() {
