@@ -35,6 +35,7 @@ import { Summary } from '@yadoms/pages/summary';
 import { Home } from '@yadoms/pages/home';
 import { Plugins } from '@yadoms/pages/plugins';
 import { Devices } from '@yadoms/pages/devices';
+import { Maintenance } from '@yadoms/pages/maintenance';
 import { useDisclosure } from '@mantine/hooks';
 import classes from './MainAppShell.module.css';
 
@@ -83,7 +84,7 @@ const linksData = [
   { icon: IconRobot, label: 'automation-center', route: '/' },
   { icon: IconMailForward, label: 'recipients', route: '/' },
   { icon: IconAdjustments, label: 'install-and-update', route: '/' },
-  { icon: IconHomeCog, label: 'maintenance', route: '/' },
+  { icon: IconHomeCog, label: 'maintenance', route: '/maintenance' },
 ];
 
 function MainAppShell() {
@@ -162,6 +163,7 @@ function MainAppShell() {
             <Route path="/summary" element={<Summary />} />
             <Route path="/plugins" element={<Plugins />} />
             <Route path="/devices" element={<Devices />} />
+            <Route path="/maintenance" element={<Maintenance />} />
           </Routes>
         </div>
       </Flex>

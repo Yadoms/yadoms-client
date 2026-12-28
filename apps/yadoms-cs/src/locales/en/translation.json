@@ -204,5 +204,56 @@
       "confirm": "Confirm",
       "cancel": "Cancel"
     }
+  },
+  "maintenance": {
+    "description": "Maintenance",
+    "backups": {
+      "title": "Backups",
+      "create": "Backup",
+      "deleteAll": "Delete all backups",
+      "upload": "Add a backup",
+      "uploading": "Uploading ({{percent}}%)...",
+      "uploadSuccess": "Backup uploaded",
+      "uploadError": "Failed to upload backup",
+      "inProgress": "Backup in progress...",
+      "restoreInProgress": "Restore in progress...",
+      "createSuccess": "Backup created",
+      "createError": "Failed to create backup",
+      "dateColumn": "Date",
+      "sizeColumn": "Size",
+      "actionsColumn": "Actions",
+      "empty": "No backups available",
+      "download": "Download",
+      "restore": "Restore",
+      "restoreTitle": "Restore backup",
+      "confirmRestore": "Are you sure you want to restore the backup from {{date}}?",
+      "restoreSuccess": "Backup restored",
+      "restoreError": "Failed to restore backup",
+      "delete": "Delete",
+      "deleteTitle": "Delete backup",
+      "confirmDelete": "Are you sure you want to delete backup {{name}}?",
+      "deleteSuccess": "Backup deleted",
+      "deleteError": "Failed to delete backup",
+      "deleteAllTitle": "Delete all backups",
+      "confirmDeleteAll": "Are you sure you want to delete all backups?",
+      "deleteAllSuccess": "All backups have been deleted",
+      "deleteAllError": "Failed to delete backups"
+    },
+    "logs": {
+      "title": "Logs",
+      "download": "Download logs",
+      "inProgress": "Packaging logs...",
+      "downloadError": "Failed to download logs"
+    },
+    "acquisitions": {
+      "title": "Data export",
+      "deviceLabel": "Device",
+      "devicePlaceholder": "Select a device",
+      "keywordLabel": "Keyword",
+      "keywordPlaceholder": "Select a keyword",
+      "export": "Export",
+      "inProgress": "Export in progress...",
+      "exportError": "Failed to export data"
+    }
   }
 }

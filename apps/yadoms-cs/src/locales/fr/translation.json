@@ -204,5 +204,56 @@
       "confirm": "Confirmer",
       "cancel": "Annuler"
     }
+  },
+  "maintenance": {
+    "description": "Maintenance",
+    "backups": {
+      "title": "Sauvegardes",
+      "create": "Sauvegarder",
+      "deleteAll": "Effacer toutes les sauvegardes",
+      "upload": "Ajouter une sauvegarde",
+      "uploading": "Envoi en cours ({{percent}} %)...",
+      "uploadSuccess": "Sauvegarde ajoutée",
+      "uploadError": "Impossible d'ajouter la sauvegarde",
+      "inProgress": "Sauvegarde en cours...",
+      "restoreInProgress": "Restauration en cours...",
+      "createSuccess": "Sauvegarde créée",
+      "createError": "Impossible de créer la sauvegarde",
+      "dateColumn": "Date",
+      "sizeColumn": "Taille",
+      "actionsColumn": "Actions",
+      "empty": "Aucune sauvegarde disponible",
+      "download": "Télécharger",
+      "restore": "Restaurer",
+      "restoreTitle": "Restaurer la sauvegarde",
+      "confirmRestore": "Voulez-vous vraiment restaurer la sauvegarde du {{date}} ?",
+      "restoreSuccess": "Sauvegarde restaurée",
+      "restoreError": "Impossible de restaurer la sauvegarde",
+      "delete": "Effacer",
+      "deleteTitle": "Effacer la sauvegarde",
+      "confirmDelete": "Voulez-vous vraiment effacer la sauvegarde {{name}} ?",
+      "deleteSuccess": "Sauvegarde effacée",
+      "deleteError": "Impossible d'effacer la sauvegarde",
+      "deleteAllTitle": "Effacer toutes les sauvegardes",
+      "confirmDeleteAll": "Voulez-vous vraiment effacer toutes les sauvegardes ?",
+      "deleteAllSuccess": "Toutes les sauvegardes ont été effacées",
+      "deleteAllError": "Impossible d'effacer les sauvegardes"
+    },
+    "logs": {
+      "title": "Journaux",
+      "download": "Télécharger les journaux",
+      "inProgress": "Préparation des journaux en cours...",
+      "downloadError": "Impossible de télécharger les journaux"
+    },
+    "acquisitions": {
+      "title": "Export de données",
+      "deviceLabel": "Equipement",
+      "devicePlaceholder": "Sélectionner un équipement",
+      "keywordLabel": "Donnée",
+      "keywordPlaceholder": "Sélectionner une donnée",
+      "export": "Exporter",
+      "inProgress": "Export en cours...",
+      "exportError": "Impossible d'exporter les données"
+    }
   }
 }
