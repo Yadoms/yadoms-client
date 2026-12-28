@@ -178,7 +178,9 @@ describe('Widget', () => {
       </MantineProvider>
     );
 
-    const titleInput = (await screen.findByLabelText('Title')) as HTMLInputElement;
+    const titleInput = (await screen.findByLabelText(
+      'Title'
+    )) as HTMLInputElement;
     const hideCheckbox = screen.getByLabelText('Hide') as HTMLInputElement;
 
     expect(titleInput.disabled).toBe(false);
@@ -207,7 +209,9 @@ describe('Widget', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Paramètres' }));
 
-    const titleInput = (await screen.findByLabelText('Title')) as HTMLInputElement;
+    const titleInput = (await screen.findByLabelText(
+      'Title'
+    )) as HTMLInputElement;
     const hideCheckbox = screen.getByLabelText('Hide') as HTMLInputElement;
 
     expect(hideCheckbox.checked).toBe(true);
