@@ -81,8 +81,7 @@ export class ThermometerWidget extends Component<
     );
     this.handleSettingsClick = this.handleSettingsClick.bind(this);
     this.renderSettings = this.renderSettings.bind(this);
-    this.handleSettingsChanged =
-      this.handleSettingsChanged.bind(this);
+    this.handleSettingsChanged = this.handleSettingsChanged.bind(this);
   }
 
   async componentDidMount() {
@@ -119,10 +118,7 @@ export class ThermometerWidget extends Component<
       return;
     }
 
-    this.context?.subscribeToKeywordAcquisitions(
-      [keywordId],
-      this.listener
-    );
+    this.context?.subscribeToKeywordAcquisitions([keywordId], this.listener);
 
     try {
       const [keyword] = await keywordsApi.getKeywords([keywordId]);
@@ -235,15 +231,14 @@ export class ThermometerWidget extends Component<
       value === null
         ? 0
         : maximum === minimum
-          ? 0
-          : Math.max(
-              0,
-              Math.min(1, (value - minimum) / (maximum - minimum))
-            );
+        ? 0
+        : Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum)));
     const displayedValue =
       value === null
         ? '--'
-        : `${Number.isInteger(value) ? value : value.toFixed(1)}${this.state.unitSymbol}`;
+        : `${Number.isInteger(value) ? value : value.toFixed(1)}${
+            this.state.unitSymbol
+          }`;
 
     return (
       <Widget
@@ -253,11 +248,7 @@ export class ThermometerWidget extends Component<
         hideTitle={this.state.hideTitle}
         keywordId={this.configuration?.keywordId}
         keywordAccessMode={AccessMode.Get}
-        keywordUnits={[
-          'degrees',
-          'degreesCelcius',
-          'degreesFarenheit',
-        ]}
+        keywordUnits={['degrees', 'degreesCelcius', 'degreesFarenheit']}
         onSettingsChanged={this.handleSettingsChanged}
         onSettingsClick={this.handleSettingsClick}
         renderSettings={this.renderSettings}

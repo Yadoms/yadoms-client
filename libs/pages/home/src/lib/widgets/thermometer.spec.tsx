@@ -1,9 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
-import {
-  AcquisitionListener,
-  YadomsConnectionContext,
-} from '@yadoms/shared';
+import { AcquisitionListener, YadomsConnectionContext } from '@yadoms/shared';
 import { keywordsApi } from '@yadoms/domain/keywords';
 import ThermometerWidget from './thermometer';
 import { loadWidget } from './Widget';
@@ -99,7 +96,9 @@ describe('ThermometerWidget', () => {
     );
 
     expect(await screen.findByText('21.5°C')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Salon - Temperature' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Salon - Temperature' })
+    ).toBeTruthy();
 
     act(() => {
       listener?.onReceived({
