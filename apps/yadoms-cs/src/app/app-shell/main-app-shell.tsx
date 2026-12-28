@@ -22,7 +22,6 @@ import {
   IconMoonStars,
   IconPlugConnectedX,
   IconRobot,
-  IconSettingsAutomation,
   IconSun,
 } from '@tabler/icons-react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
@@ -80,7 +79,6 @@ function NavbarLink({
 const linksData = [
   { icon: IconHome2, label: 'home', route: '/' },
   { icon: IconListCheck, label: 'summary', route: '/summary' },
-  { icon: IconSettingsAutomation, label: 'system-configuration', route: '/' },
   { icon: IconPlugConnectedX, label: 'plugins', route: '/plugins' },
   { icon: IconDevices2, label: 'devices', route: '/devices' },
   { icon: IconRobot, label: 'automation-center', route: '/' },

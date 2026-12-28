@@ -2,7 +2,6 @@
   "side-bar": {
     "home": "Home",
     "summary": "Summary",
-    "system-configuration": "System configuration",
     "plugins": "Plugins",
     "devices": "Devices",
     "automation-center": "Automation center",
@@ -24,7 +23,19 @@
       "database-engine": "Database engine",
       "version-database-engine": "Version of database engine",
       "database-size": "Database size",
-      "server-current-time": "Server current time"
+      "server-current-time": "Server current time",
+      "location": "Geographic position",
+      "change": "Change"
+    },
+    "locationModal": {
+      "title": "Server geographic position",
+      "hint": "Click on the map or drag the marker to select the server position.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "altitude": "Altitude (m)",
+      "saved": "Server position updated",
+      "saveError": "Failed to update server position",
+      "tileError": "Map tiles could not be loaded (network or proxy restriction). You can still enter coordinates manually below."
     }
   },
   "plugins": {

@@ -1,13 +1,15 @@
 import {
   Box,
+  Button,
   Flex,
+  Group,
   LoadingOverlay,
   Paper,
   Table,
   Text,
   Title,
 } from '@mantine/core';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   formatElapsedTime,
@@ -17,8 +19,14 @@ import {
   YadomsConnection,
   YadomsConnectionContext,
 } from '@yadoms/shared';
-import { loadSystemInformations } from '../summary-api';
-import { useQuery } from '@tanstack/react-query';
+import {
+  loadServerConfiguration,
+  loadSystemInformations,
+  ServerLocation,
+  updateServerLocation,
+} from '../summary-api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { LocationPickerModal } from './location-picker-modal';
 
 export function formatDatabaseSize(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 octets';
@@ -42,9 +50,27 @@ export function formatDatabaseSize(bytes: number, locale: string): string {
   return `${formattedValue} ${units[unitIndex]}`;
 }
 
+export function formatLocation(
+  location: Pick<ServerLocation, 'latitude' | 'longitude' | 'altitude'>,
+  locale: string
+): string {
+  const coordFormatter = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 6,
+  });
+  const altFormatter = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+  });
+
+  const lat = coordFormatter.format(location.latitude);
+  const lng = coordFormatter.format(location.longitude);
+  const alt = altFormatter.format(location.altitude);
+
+  return `${lat}°, ${lng}° (${alt} m)`;
+}
+
 function renderSystemValue(
   i18nKey: string,
-  dataKey: string | number | Date | undefined,
+  dataKey: string | number | Date | ServerLocation | undefined,
   locale: string,
   justNow: string,
   serverCurrentTime: Date | undefined
@@ -94,6 +120,8 @@ function renderSystemValue(
 
 export function Summary() {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
   const { serverCurrentTime } = useContext(
     YadomsConnectionContext
   ) as YadomsConnection;
@@ -102,6 +130,20 @@ export function Summary() {
     queryKey: ['system-informations'],
     queryFn: loadSystemInformations,
   });
+
+  const { data: serverConfig } = useQuery({
+    queryKey: ['server-configuration'],
+    queryFn: loadServerConfiguration,
+  });
+
+  const handleSaveLocation = async (location: {
+    latitude: number;
+    longitude: number;
+    altitude: number;
+  }) => {
+    await updateServerLocation(location);
+    await queryClient.invalidateQueries({ queryKey: ['server-configuration'] });
+  };
 
   const breadcrumbsItem = [
     { title: 'home', href: '#' },
@@ -140,6 +182,28 @@ export function Summary() {
     </tr>
   ));
 
+  const locationRow = (
+    <tr key="location">
+      <th>{t('summary.informations.location')}</th>
+      <td style={{ fontWeight: 400 }}>
+        <Group gap="md" align="center">
+          <Text size="sm">
+            {serverConfig?.location
+              ? formatLocation(serverConfig.location, i18n.language)
+              : '-'}
+          </Text>
+          <Button
+            size="xs"
+            variant="light"
+            onClick={() => setLocationModalOpen(true)}
+          >
+            {t('summary.informations.change')}
+          </Button>
+        </Group>
+      </td>
+    </tr>
+  );
+
   return (
     <Flex direction="column">
       <BreadCrumbs breadcrumbsItems={breadcrumbsItem} />
@@ -153,10 +217,19 @@ export function Summary() {
         />
         <Paper shadow="xs" p="md">
           <Table highlightOnHover>
-            <tbody>{rows}</tbody>
+            <tbody>
+              {rows}
+              {locationRow}
+            </tbody>
           </Table>
         </Paper>
       </Box>
+      <LocationPickerModal
+        opened={locationModalOpen}
+        onClose={() => setLocationModalOpen(false)}
+        initialLocation={serverConfig?.location}
+        onSave={handleSaveLocation}
+      />
     </Flex>
   );
 }
