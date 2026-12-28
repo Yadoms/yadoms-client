@@ -26,7 +26,9 @@ import {
   updateServerLocation,
 } from '../summary-api';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { IconBrandGithub, IconBug } from '@tabler/icons-react';
 import { LocationPickerModal } from './location-picker-modal';
+import { YadomsInternetIcon } from './yadoms-internet-icon';
 
 export function formatDatabaseSize(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 octets';
@@ -224,6 +226,40 @@ export function Summary() {
           </Table>
         </Paper>
       </Box>
+      <Paper shadow="xs" p="md" mt="md">
+        <Group gap="md" wrap="wrap">
+          <Button
+            component="a"
+            href="https://www.yadoms.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="light"
+            leftSection={<YadomsInternetIcon size={18} />}
+          >
+            {t('summary.links.officialWebsite')}
+          </Button>
+          <Button
+            component="a"
+            href="https://github.com/Yadoms/"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="light"
+            leftSection={<IconBrandGithub size={18} stroke={1.5} />}
+          >
+            {t('summary.links.github')}
+          </Button>
+          <Button
+            component="a"
+            href="https://github.com/Yadoms/yadoms/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="light"
+            leftSection={<IconBug size={18} stroke={1.5} />}
+          >
+            {t('summary.links.reportBug')}
+          </Button>
+        </Group>
+      </Paper>
       <LocationPickerModal
         opened={locationModalOpen}
         onClose={() => setLocationModalOpen(false)}

@@ -36,6 +36,11 @@
       "saved": "Position du serveur mise à jour",
       "saveError": "Impossible de mettre à jour la position du serveur",
       "tileError": "Impossible de charger les tuiles de la carte (réseau ou proxy). Vous pouvez tout de même saisir les coordonnées manuellement ci-dessous."
+    },
+    "links": {
+      "officialWebsite": "Site officiel Yadoms",
+      "github": "Yadoms sur GitHub",
+      "reportBug": "Signaler un bug"
     }
   },
   "plugins": {

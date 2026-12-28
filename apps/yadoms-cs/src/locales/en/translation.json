@@ -36,6 +36,11 @@
       "saved": "Server position updated",
       "saveError": "Failed to update server position",
       "tileError": "Map tiles could not be loaded (network or proxy restriction). You can still enter coordinates manually below."
+    },
+    "links": {
+      "officialWebsite": "Official Yadoms website",
+      "github": "Yadoms on GitHub",
+      "reportBug": "Report a bug"
     }
   },
   "plugins": {
