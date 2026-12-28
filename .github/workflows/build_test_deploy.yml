@@ -28,5 +28,5 @@ jobs:
         with:
           main-branch-name: 'develop'
 
-      - run: npx nx-cloud record -- nx format:check
+      - run: npx nx format:check
       - run: npx nx affected -t lint test build e2e-ci
