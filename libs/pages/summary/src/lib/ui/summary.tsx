@@ -29,6 +29,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconBrandGithub, IconBug } from '@tabler/icons-react';
 import { LocationPickerModal } from './location-picker-modal';
 import { YadomsInternetIcon } from './yadoms-internet-icon';
+import { LicensesSection } from './licenses-section';
 
 export function formatDatabaseSize(bytes: number, locale: string): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 octets';
@@ -260,6 +261,7 @@ export function Summary() {
           </Button>
         </Group>
       </Paper>
+      <LicensesSection />
       <LocationPickerModal
         opened={locationModalOpen}
         onClose={() => setLocationModalOpen(false)}

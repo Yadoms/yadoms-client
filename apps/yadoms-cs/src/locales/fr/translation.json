@@ -41,6 +41,16 @@
       "officialWebsite": "Site officiel Yadoms",
       "github": "Yadoms sur GitHub",
       "reportBug": "Signaler un bug"
+    },
+    "licenses": {
+      "title": "Licences & mentions légales",
+      "yadomsNotice": "Copyright © Équipe Yadoms. Le serveur Yadoms est distribué sous licence GNU GPL v3 (avec droits additionnels réservés à l'équipe Yadoms), les bibliothèques partagées et plugins sous GNU LGPL v3, et l'interface web sous licence MIT.",
+      "viewLicense": "Voir la licence Yadoms",
+      "noWarranty": "Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, ni explicite ni implicite, y compris les garanties de commercialisation ou d'adaptation dans un but spécifique.",
+      "frontendTitle": "Composants tiers — Frontend",
+      "backendTitle": "Composants tiers — Backend & Plugins",
+      "componentColumn": "Composant",
+      "licenseColumn": "Licence"
     }
   },
   "plugins": {
