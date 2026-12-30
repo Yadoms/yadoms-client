@@ -123,9 +123,7 @@ export function BackupsSection() {
   const backups = data?.backups ?? [];
   const hasServerInProgress = Boolean(data?.inProgress);
   const isBusy =
-    backupTask.isInProgress ||
-    restoreTask.isInProgress ||
-    hasServerInProgress;
+    backupTask.isInProgress || restoreTask.isInProgress || hasServerInProgress;
 
   const handleCreateBackup = async () => {
     try {
