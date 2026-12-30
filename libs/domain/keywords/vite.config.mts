@@ -1,11 +1,15 @@
 /// <reference types="vitest" />
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
   root: __dirname,
-  cacheDir: '../../../node_modules/.vite/domain-plugins',
+  cacheDir: '../../../node_modules/.vite/domain-keywords',
 
   plugins: [react(), nxViteTsPaths()],
 
@@ -24,15 +28,15 @@ export default defineConfig({
     lib: {
       // Could also be a dictionary or array of multiple entry points.
       entry: 'src/index.ts',
-      name: 'domain-plugins',
+      name: 'domain-keywords',
       fileName: 'index',
       // Change this to the formats you want to support.
-      // Don't forgot to update your package.json as well.
+      // Don't forget to update your package.json as well.
       formats: ['es', 'cjs'],
     },
     rollupOptions: {
       // External packages that should not be bundled into your library.
-      external: [],
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
     },
   },
 
@@ -43,9 +47,5 @@ export default defineConfig({
     },
     environment: 'jsdom',
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-  },
-  esbuild: {
-    jsxFactory: 'React.createElement',
-    jsxInject: `import React from 'react'`,
   },
 });

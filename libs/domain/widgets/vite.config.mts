@@ -1,11 +1,15 @@
 /// <reference types="vitest" />
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
   root: __dirname,
-  cacheDir: '../../../node_modules/.vite/domain-keywords',
+  cacheDir: '../../../node_modules/.vite/domain-widgets',
 
   plugins: [react(), nxViteTsPaths()],
 
@@ -24,7 +28,7 @@ export default defineConfig({
     lib: {
       // Could also be a dictionary or array of multiple entry points.
       entry: 'src/index.ts',
-      name: 'domain-keywords',
+      name: 'domain-widgets',
       fileName: 'index',
       // Change this to the formats you want to support.
       // Don't forget to update your package.json as well.
