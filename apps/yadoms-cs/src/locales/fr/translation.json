@@ -211,7 +211,7 @@
       "title": "Sauvegardes",
       "create": "Sauvegarder",
       "deleteAll": "Effacer toutes les sauvegardes",
-      "upload": "Ajouter une sauvegarde",
+      "upload": "Importer une sauvegarde",
       "uploading": "Envoi en cours ({{percent}} %)...",
       "uploadSuccess": "Sauvegarde ajoutée",
       "uploadError": "Impossible d'ajouter la sauvegarde",

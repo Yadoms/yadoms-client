@@ -211,7 +211,7 @@
       "title": "Backups",
       "create": "Backup",
       "deleteAll": "Delete all backups",
-      "upload": "Add a backup",
+      "upload": "Import a backup",
       "uploading": "Uploading ({{percent}}%)...",
       "uploadSuccess": "Backup uploaded",
       "uploadError": "Failed to upload backup",

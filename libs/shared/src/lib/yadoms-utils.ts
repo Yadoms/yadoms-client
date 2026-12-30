@@ -4,7 +4,7 @@
 
 /**
  * Parses a Yadoms date string into a Date object.
- * Yadoms dates are in format YYYYMMDDTHHMMSS.ssssss (without separators)
+ * Yadoms dates are in format YYYYMMDDTHHMMSS or YYYYMMDDTHHMMSS.ssssss (without separators).
  * This function converts them to ISO format for Date constructor.
  * @param dateAsString The date string from Yadoms API (string or Date)
  * @returns A Date object
@@ -16,8 +16,11 @@ export function parseYadomsDate(dateAsString: string | Date): Date {
   }
   return new Date(
     dateAsString.replace(
-      /([0-9]{4})([0-9]{2})([0-9]{2})T([0-9]{2})([0-9]{2})([0-9]{2}).([0-9]*)/,
-      '$1-$2-$3T$4:$5:$6.$7'
+      /^([0-9]{4})([0-9]{2})([0-9]{2})T([0-9]{2})([0-9]{2})([0-9]{2})(?:\.([0-9]+))?$/,
+      (_, year, month, day, hours, minutes, seconds, fraction) =>
+        `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${
+          fraction ? `.${fraction}` : ''
+        }`
     )
   );
 }

@@ -10,7 +10,8 @@ import { Maintenance } from './maintenance';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: Record<string, unknown>) =>
+      options?.date ? `${key}:${String(options.date)}` : key,
     i18n: { language: 'en' },
   }),
 }));
@@ -139,9 +140,13 @@ describe('Maintenance', () => {
       screen.getByRole('button', { name: 'maintenance.logs.download' })
     ).toBeTruthy();
 
+    const expectedDate = new Date(2026, 11, 28, 10, 0, 0).toLocaleString('en');
+
     await waitFor(() => {
       expect(screen.getByText('2 KB')).toBeTruthy();
+      expect(screen.getByText(expectedDate)).toBeTruthy();
     });
+    expect(screen.queryByText('20261228T100000')).toBeNull();
 
     const restoreBtn = screen.getByRole('button', {
       name: 'maintenance.backups.restore',
@@ -150,9 +155,14 @@ describe('Maintenance', () => {
 
     fireEvent.click(restoreBtn);
     expect(openConfirmModal).toHaveBeenCalledTimes(1);
+    const modalArg = vi.mocked(openConfirmModal).mock.calls[0][0];
+    const { container: modalContainer } = render(
+      <MantineProvider>{modalArg.children}</MantineProvider>
+    );
+    expect(modalContainer.textContent).toContain(expectedDate);
   });
 
-  it('disables create and restore buttons when a backup is in progress', async () => {
+  it('disables create and restore buttons and displays progression when a backup is already in progress on entry', async () => {
     vi.mocked(maintenanceApi.getBackups).mockResolvedValue({
       backups: [
         {
@@ -164,12 +174,25 @@ describe('Maintenance', () => {
       ],
       inProgress: 'tasks/1234-5678',
     });
+    vi.mocked(maintenanceApi.getTask).mockResolvedValue({
+      uuid: '1234-5678',
+      progression: 45,
+      message: 'Compressing backup...',
+      status: 'Started',
+    });
 
     renderMaintenance();
 
     await waitFor(() => {
       expect(screen.getByText('1 KB')).toBeTruthy();
+      expect(maintenanceApi.getTask).toHaveBeenCalledWith('1234-5678');
+      expect(screen.getByText('Compressing backup...')).toBeTruthy();
     });
+
+    const progressBar = screen.getByRole('progressbar', {
+      name: 'Compressing backup...',
+    });
+    expect(progressBar.getAttribute('aria-valuenow')).toBe('45');
 
     const createBtn = screen.getByRole('button', {
       name: 'maintenance.backups.create',
@@ -180,5 +203,32 @@ describe('Maintenance', () => {
 
     expect(createBtn.hasAttribute('disabled')).toBe(true);
     expect(restoreBtn.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('refreshes backups when creating a backup fails (e.g. another backup is already in progress)', async () => {
+    vi.mocked(maintenanceApi.getBackups)
+      .mockResolvedValueOnce({ backups: [] })
+      .mockResolvedValueOnce({
+        backups: [],
+        inProgress: 'tasks/other-client-backup',
+      });
+    vi.mocked(maintenanceApi.createBackup).mockRejectedValueOnce(
+      new Error('task already in progress')
+    );
+
+    renderMaintenance();
+
+    const createBtn = await screen.findByRole('button', {
+      name: 'maintenance.backups.create',
+    });
+    expect(createBtn.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(createBtn);
+
+    await waitFor(() => {
+      expect(maintenanceApi.createBackup).toHaveBeenCalledTimes(1);
+      expect(maintenanceApi.getBackups).toHaveBeenCalledTimes(2);
+      expect(createBtn.hasAttribute('disabled')).toBe(true);
+    });
   });
 });

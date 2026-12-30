@@ -136,6 +136,9 @@ export function BackupsSection() {
         });
       }
     } catch {
+      void queryClient.invalidateQueries({
+        queryKey: ['maintenance', 'backups'],
+      });
       notifications.show({
         color: 'red',
         message: t('maintenance.backups.createError'),
