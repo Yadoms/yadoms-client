@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { axiosInstance } from '../http/axios-instance';
 import { parseYadomsDate } from '../yadoms-utils';
 import { syncServerTime, updateServerTimeOffset } from './server-time';

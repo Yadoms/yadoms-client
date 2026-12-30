@@ -97,12 +97,8 @@ function MainAppShell() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const dark = colorScheme === 'dark';
   const { t } = useTranslation();
-  const {
-    connected,
-    blockingTask,
-    blockingTaskError,
-    clearBlockingTaskError,
-  } = useContext(YadomsConnectionContext) as YadomsConnection;
+  const { connected, blockingTask, blockingTaskError, clearBlockingTaskError } =
+    useContext(YadomsConnectionContext) as YadomsConnection;
 
   useEffect(() => {
     if (!blockingTaskError) return;
@@ -174,7 +170,11 @@ function MainAppShell() {
                 {blockingTitle}
               </Title>
               <Progress
-                value={blockingProgression > 0 ? Math.min(blockingProgression, 100) : 100}
+                value={
+                  blockingProgression > 0
+                    ? Math.min(blockingProgression, 100)
+                    : 100
+                }
                 size="lg"
                 w="100%"
                 animated
