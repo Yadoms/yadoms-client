@@ -161,6 +161,13 @@
   "connection": {
     "lost": "Connection lost"
   },
+  "blockingOperation": {
+    "restoreTitle": "Restoring backup...",
+    "updateTitle": "Updating Yadoms...",
+    "restarting": "Restarting Yadoms...",
+    "restartingMessage": "Yadoms is restarting. Please wait...",
+    "failed": "Operation failed"
+  },
   "home": {
     "edit": "Edit page",
     "editDone": "Done",

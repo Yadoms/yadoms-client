@@ -161,6 +161,13 @@
   "connection": {
     "lost": "Connexion perdue"
   },
+  "blockingOperation": {
+    "restoreTitle": "Restauration de la sauvegarde en cours...",
+    "updateTitle": "Mise à jour de Yadoms en cours...",
+    "restarting": "Redémarrage de Yadoms...",
+    "restartingMessage": "Yadoms redémarre. Merci de patienter...",
+    "failed": "L'opération a échoué"
+  },
   "home": {
     "edit": "Modifier la page",
     "editDone": "Terminer",

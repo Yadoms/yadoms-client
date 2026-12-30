@@ -3,13 +3,19 @@ import {
   Alert,
   Center,
   Flex,
+  Loader,
   Overlay,
+  Paper,
+  Progress,
   rem,
   Stack,
+  Text,
+  Title,
   Tooltip,
   UnstyledButton,
   useMantineColorScheme,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import {
   IconAdjustments,
   IconDevices2,
@@ -91,7 +97,21 @@ function MainAppShell() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const dark = colorScheme === 'dark';
   const { t } = useTranslation();
-  const { connected } = useContext(YadomsConnectionContext) as YadomsConnection;
+  const {
+    connected,
+    blockingTask,
+    blockingTaskError,
+    clearBlockingTaskError,
+  } = useContext(YadomsConnectionContext) as YadomsConnection;
+
+  useEffect(() => {
+    if (!blockingTaskError) return;
+    notifications.show({
+      color: 'red',
+      message: blockingTaskError.message || t('blockingOperation.failed'),
+    });
+    clearBlockingTaskError();
+  }, [blockingTaskError, clearBlockingTaskError, t]);
 
   const location = useLocation();
   const { pathname } = location;
@@ -115,14 +135,70 @@ function MainAppShell() {
     />
   ));
 
+  const blockingProgression =
+    blockingTask?.phase === 'restarting'
+      ? 100
+      : blockingTask?.task.progression ?? 0;
+
+  const blockingTitle = blockingTask
+    ? blockingTask.phase === 'restarting'
+      ? t('blockingOperation.restarting')
+      : blockingTask.taskType === 'restoreBackup'
+      ? t('blockingOperation.restoreTitle')
+      : t('blockingOperation.updateTitle')
+    : '';
+
+  const blockingMessage = blockingTask
+    ? blockingTask.phase === 'restarting'
+      ? t('blockingOperation.restartingMessage')
+      : blockingTask.task.message ||
+        (blockingTask.taskType === 'restoreBackup'
+          ? t('maintenance.backups.restoreInProgress')
+          : t('blockingOperation.updateTitle'))
+    : '';
+
   return (
     <Flex direction={'row'}>
-      {connected === false && (
-        <Overlay fixed center color="#000" backgroundOpacity={0.6}>
-          <Alert color="red" variant="filled">
-            {t('connection.lost')}
-          </Alert>
+      {blockingTask ? (
+        <Overlay
+          fixed
+          center
+          color="#000"
+          backgroundOpacity={0.75}
+          zIndex={10000}
+        >
+          <Paper shadow="lg" p="xl" radius="md" w={440} maw="90vw">
+            <Stack gap="md" align="center">
+              <Loader size="md" />
+              <Title order={4} ta="center">
+                {blockingTitle}
+              </Title>
+              <Progress
+                value={blockingProgression > 0 ? Math.min(blockingProgression, 100) : 100}
+                size="lg"
+                w="100%"
+                animated
+                aria-label={blockingTitle}
+              />
+              <Text size="sm" c="dimmed" ta="center">
+                {blockingMessage}
+                {blockingTask.phase === 'running' &&
+                blockingProgression > 0 &&
+                blockingProgression < 100
+                  ? ` (${Math.round(blockingProgression)}%)`
+                  : ''}
+              </Text>
+            </Stack>
+          </Paper>
         </Overlay>
+      ) : (
+        connected === false && (
+          <Overlay fixed center color="#000" backgroundOpacity={0.6}>
+            <Alert color="red" variant="filled">
+              {t('connection.lost')}
+            </Alert>
+          </Overlay>
+        )
       )}
       <nav className={classes.navbar}>
         <Center>

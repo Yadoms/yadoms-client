@@ -64,6 +64,8 @@ beforeAll(() => {
   }));
 });
 
+const mockNotifyBlockingTaskStarted = vi.fn();
+
 function renderMaintenance() {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -80,6 +82,10 @@ function renderMaintenance() {
           value={{
             connected: true,
             serverCurrentTime: new Date(),
+            blockingTask: null,
+            blockingTaskError: null,
+            clearBlockingTaskError: vi.fn(),
+            notifyBlockingTaskStarted: mockNotifyBlockingTaskStarted,
             subscribeToKeywordAcquisitions: vi.fn(),
             subscribeToTaskUpdates: vi.fn(() => () => undefined),
           }}
@@ -229,6 +235,39 @@ describe('Maintenance', () => {
       expect(maintenanceApi.createBackup).toHaveBeenCalledTimes(1);
       expect(maintenanceApi.getBackups).toHaveBeenCalledTimes(2);
       expect(createBtn.hasAttribute('disabled')).toBe(true);
+    });
+  });
+
+  it('triggers blocking splashscreen when restoring a backup succeeds', async () => {
+    vi.mocked(maintenanceApi.getBackups).mockResolvedValue({
+      backups: [
+        {
+          size: 1024,
+          modificationDate: '20261230T100000',
+          path: '/backups/backup_1.zip',
+          url: 'backup_1.zip',
+        },
+      ],
+    });
+    vi.mocked(maintenanceApi.restoreBackup).mockResolvedValue('restore-task-1');
+    vi.mocked(openConfirmModal).mockImplementation((modalConfig) => {
+      modalConfig.onConfirm?.();
+      return '';
+    });
+
+    renderMaintenance();
+
+    const restoreBtn = await screen.findByRole('button', {
+      name: 'maintenance.backups.restore',
+    });
+    fireEvent.click(restoreBtn);
+
+    await waitFor(() => {
+      expect(maintenanceApi.restoreBackup).toHaveBeenCalledWith('backup_1.zip');
+      expect(mockNotifyBlockingTaskStarted).toHaveBeenCalledWith(
+        'restore-task-1',
+        'restoreBackup'
+      );
     });
   });
 });

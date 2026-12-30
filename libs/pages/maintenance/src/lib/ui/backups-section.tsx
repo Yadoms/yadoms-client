@@ -23,8 +23,8 @@ import {
   IconUpload,
 } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { parseYadomsDate } from '@yadoms/shared';
-import { useEffect, useRef, useState } from 'react';
+import { parseYadomsDate, YadomsConnectionContext } from '@yadoms/shared';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   extractTaskId,
@@ -68,6 +68,7 @@ export function formatBackupDate(dateStr: string, locale: string): string {
 export function BackupsSection() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const connection = useContext(YadomsConnectionContext);
   const resetFileRef = useRef<() => void>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
@@ -98,21 +99,6 @@ export function BackupsSection() {
     },
   });
 
-  const restoreTask = useMaintenanceTask({
-    onSuccess: () => {
-      notifications.show({
-        color: 'green',
-        message: t('maintenance.backups.restoreSuccess'),
-      });
-    },
-    onError: (task) => {
-      notifications.show({
-        color: 'red',
-        message: task.message || t('maintenance.backups.restoreError'),
-      });
-    },
-  });
-
   useEffect(() => {
     const inProgressTaskId = extractTaskId(data?.inProgress);
     if (inProgressTaskId) {
@@ -123,7 +109,9 @@ export function BackupsSection() {
   const backups = data?.backups ?? [];
   const hasServerInProgress = Boolean(data?.inProgress);
   const isBusy =
-    backupTask.isInProgress || restoreTask.isInProgress || hasServerInProgress;
+    backupTask.isInProgress ||
+    Boolean(connection?.blockingTask) ||
+    hasServerInProgress;
 
   const handleCreateBackup = async () => {
     try {
@@ -229,7 +217,7 @@ export function BackupsSection() {
         try {
           const taskId = await maintenanceApi.restoreBackup(backup.url);
           if (taskId) {
-            restoreTask.startTracking(taskId);
+            connection?.notifyBlockingTaskStarted(taskId, 'restoreBackup');
           }
         } catch {
           notifications.show({
@@ -314,11 +302,6 @@ export function BackupsSection() {
           task={backupTask.task}
           inProgress={backupTask.isInProgress}
           defaultMessage={t('maintenance.backups.inProgress')}
-        />
-        <TaskProgress
-          task={restoreTask.task}
-          inProgress={restoreTask.isInProgress}
-          defaultMessage={t('maintenance.backups.restoreInProgress')}
         />
 
         {uploading && (
