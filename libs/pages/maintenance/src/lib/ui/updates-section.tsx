@@ -222,9 +222,7 @@ export function UpdatesSection() {
           </Group>
         ) : changelogError ? (
           <Stack gap="sm">
-            <Alert color="red">
-              {t('maintenance.updates.changelogError')}
-            </Alert>
+            <Alert color="red">{t('maintenance.updates.changelogError')}</Alert>
             {changelogSource && /^https?:\/\//i.test(changelogSource) && (
               <Anchor
                 href={changelogSource}
