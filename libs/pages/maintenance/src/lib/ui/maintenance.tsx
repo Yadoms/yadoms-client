@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AcquisitionsExportSection } from './acquisitions-export-section';
 import { BackupsSection } from './backups-section';
 import { LogsSection } from './logs-section';
+import { UpdatesSection } from './updates-section';
 
 export function Maintenance() {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export function Maintenance() {
         {t('maintenance.description')}
       </Title>
       <Stack gap="md">
+        <UpdatesSection />
         <BackupsSection />
         <LogsSection />
         <AcquisitionsExportSection />

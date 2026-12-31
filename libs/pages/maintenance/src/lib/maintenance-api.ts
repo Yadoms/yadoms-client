@@ -22,6 +22,21 @@ export interface AcquisitionsExportsResponse {
   inProgress?: string;
 }
 
+export interface YadomsUpdateVersions {
+  installed?: string;
+  newest?: string[];
+  newer?: string[];
+  older?: string[];
+}
+
+export interface UpdatesResponse {
+  yadoms?: {
+    changelogUrl?: string;
+    changelog?: string;
+    versions?: YadomsUpdateVersions;
+  };
+}
+
 export function extractTaskId(locationHeader?: string): string | undefined {
   return locationHeader?.match(/tasks\/([^/?#]+)/)?.[1];
 }
@@ -178,6 +193,51 @@ class MaintenanceApi {
       console.error('Error getting task:', error);
       return undefined;
     }
+  }
+
+  async getAvailableUpdates(
+    includePrereleases: boolean
+  ): Promise<UpdatesResponse | null> {
+    const endpoint = includePrereleases
+      ? '/updates?include-prereleases'
+      : '/updates';
+    const response = await axiosInstance.get<UpdatesResponse>(endpoint);
+    if (response.status === 204 || !response.data) {
+      return null;
+    }
+    return response.data;
+  }
+
+  async getSystemVersion(): Promise<string | undefined> {
+    const response = await axiosInstance.get<{ yadomsVersion?: string }>(
+      '/system/information'
+    );
+    return response.data?.yadomsVersion;
+  }
+
+  async forceCheckUpdates(): Promise<void> {
+    await axiosInstance.post('/updates/forcecheck');
+  }
+
+  async updateYadoms(version: string): Promise<string | undefined> {
+    const response = await axiosInstance.post(
+      `/updates/yadoms/${encodeURIComponent(version)}`
+    );
+    return extractTaskId(response.headers?.['location']);
+  }
+
+  async getChangelog(changelogSource: string): Promise<string> {
+    if (
+      !/^https?:\/\//i.test(changelogSource) &&
+      !changelogSource.startsWith('/')
+    ) {
+      return changelogSource;
+    }
+    const response = await fetch(changelogSource);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch changelog: ${response.status}`);
+    }
+    return response.text();
   }
 }
 

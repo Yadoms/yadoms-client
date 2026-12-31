@@ -6,7 +6,6 @@
     "devices": "Devices",
     "automation-center": "Automation center",
     "recipients": "Recipients",
-    "install-and-update": "Install & Update",
     "maintenance": "Maintenance",
     "logout": "Logout"
   },
@@ -24,7 +23,8 @@
       "database-size": "Database size",
       "server-current-time": "Server current time",
       "location": "Geographic position",
-      "change": "Change"
+      "change": "Change",
+      "updateAvailable": "Update available"
     },
     "locationModal": {
       "title": "Server geographic position",
@@ -214,6 +214,23 @@
   },
   "maintenance": {
     "description": "Maintenance",
+    "updates": {
+      "title": "Update",
+      "currentVersion": "Current version: {{version}}",
+      "upToDate": "Your Yadoms version is up to date",
+      "available": "New version available ({{version}})",
+      "changelogTitle": "Changelog ({{version}})",
+      "changelogError": "Failed to load changelog",
+      "openChangelogExternal": "Open changelog in a new tab",
+      "noChangelog": "No changelog available",
+      "includePrereleases": "Pre-release versions",
+      "update": "Update",
+      "checkNow": "Check for updates now",
+      "confirmTitle": "Update Yadoms",
+      "confirmMessage": "Are you sure you want to update Yadoms to version {{version}}?",
+      "checkError": "Failed to check for updates",
+      "updateError": "Failed to start update"
+    },
     "backups": {
       "title": "Backups",
       "create": "Backup",

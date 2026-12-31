@@ -71,3 +71,48 @@ export async function updateServerLocation(
     throw error;
   }
 }
+
+interface UpdatesApiResponse {
+  yadoms?: {
+    versions?: {
+      newest?: string[];
+      newer?: string[];
+    };
+  };
+}
+
+function pickFirstValidVersion(node: unknown): string | null {
+  if (typeof node === 'string') {
+    return node.length > 0 ? node : null;
+  }
+  if (Array.isArray(node)) {
+    return (
+      node.find((v): v is string => typeof v === 'string' && v.length > 0) ??
+      null
+    );
+  }
+  if (node && typeof node === 'object') {
+    return Object.keys(node).find((k) => k.length > 0) ?? null;
+  }
+  return null;
+}
+
+export async function loadAvailableUpdateVersion(): Promise<string | null> {
+  try {
+    const response = await axiosInstance.get<UpdatesApiResponse>('/updates');
+    if (
+      response.status === 204 ||
+      !response.data ||
+      typeof response.data !== 'object'
+    ) {
+      return null;
+    }
+    const versions = response.data.yadoms?.versions as
+      | { installed?: string; newest?: unknown }
+      | undefined;
+    return pickFirstValidVersion(versions?.newest);
+  } catch (error) {
+    console.error('Error fetching available updates:', error);
+    return null;
+  }
+}

@@ -6,7 +6,6 @@
     "devices": "Equipements",
     "automation-center": "Centre d'automatisation",
     "recipients": "Destinataires",
-    "install-and-update": "Installation & Mise à jour",
     "maintenance": "Maintenance",
     "logout": "Se déconnecter"
   },
@@ -24,7 +23,8 @@
       "database-size": "Taille de base de données",
       "server-current-time": "Heure actuelle du serveur",
       "location": "Position géographique",
-      "change": "Modifier"
+      "change": "Modifier",
+      "updateAvailable": "Mise à jour disponible"
     },
     "locationModal": {
       "title": "Position géographique du serveur",
@@ -214,6 +214,23 @@
   },
   "maintenance": {
     "description": "Maintenance",
+    "updates": {
+      "title": "Mise à jour",
+      "currentVersion": "Version actuelle : {{version}}",
+      "upToDate": "Votre version de Yadoms est à jour",
+      "available": "Nouvelle version disponible ({{version}})",
+      "changelogTitle": "Journal des modifications ({{version}})",
+      "changelogError": "Impossible de charger le journal des modifications",
+      "openChangelogExternal": "Ouvrir dans un nouvel onglet",
+      "noChangelog": "Aucun journal des modifications disponible",
+      "includePrereleases": "Versions préliminaires",
+      "update": "Mettre à jour",
+      "checkNow": "Vérifier les mises à jour maintenant",
+      "confirmTitle": "Mettre à jour Yadoms",
+      "confirmMessage": "Voulez-vous vraiment mettre à jour Yadoms vers la version {{version}} ?",
+      "checkError": "Impossible de vérifier les mises à jour",
+      "updateError": "Impossible de lancer la mise à jour"
+    },
     "backups": {
       "title": "Sauvegardes",
       "create": "Sauvegarder",

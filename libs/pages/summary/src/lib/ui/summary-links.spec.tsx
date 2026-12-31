@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { YadomsConnectionContext, YadomsConnection } from '@yadoms/shared';
+import { loadAvailableUpdateVersion } from '../summary-api';
 import Summary from './summary';
 
 vi.mock('react-i18next', () => ({
@@ -32,6 +33,7 @@ vi.mock('../summary-api', () => ({
     },
   }),
   updateServerLocation: vi.fn(),
+  loadAvailableUpdateVersion: vi.fn(),
 }));
 
 beforeAll(() => {
@@ -43,27 +45,35 @@ beforeAll(() => {
   }));
 });
 
+function renderSummary() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  const mockConnection = {
+    serverCurrentTime: new Date('2026-01-01T12:00:00Z'),
+  } as unknown as YadomsConnection;
+
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <YadomsConnectionContext.Provider value={mockConnection}>
+          <MantineProvider>
+            <Summary />
+          </MantineProvider>
+        </YadomsConnectionContext.Provider>
+      </QueryClientProvider>
+    </MemoryRouter>
+  );
+}
+
 describe('Summary external links', () => {
+  beforeEach(() => {
+    vi.mocked(loadAvailableUpdateVersion).mockResolvedValue(null);
+  });
+
   it('renders official website, GitHub, and report bug links with target="_blank"', () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    const mockConnection = {
-      serverCurrentTime: new Date('2026-01-01T12:00:00Z'),
-    } as unknown as YadomsConnection;
-
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          <YadomsConnectionContext.Provider value={mockConnection}>
-            <MantineProvider>
-              <Summary />
-            </MantineProvider>
-          </YadomsConnectionContext.Provider>
-        </QueryClientProvider>
-      </MemoryRouter>
-    );
+    renderSummary();
 
     const websiteLink = screen.getByRole('link', {
       name: 'summary.links.officialWebsite',
@@ -87,5 +97,34 @@ describe('Summary external links', () => {
     );
     expect(bugLink.getAttribute('target')).toBe('_blank');
     expect(bugLink.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('displays an update link to /maintenance on software version row when an update is available', async () => {
+    vi.mocked(loadAvailableUpdateVersion).mockResolvedValue('2.1.0');
+
+    renderSummary();
+
+    await waitFor(() => {
+      const updateLink = screen.getByRole('link', {
+        name: 'summary.informations.updateAvailable',
+      });
+      expect(updateLink.getAttribute('href')).toBe('/maintenance');
+    });
+  });
+
+  it('does not display the update link when no update is available', async () => {
+    vi.mocked(loadAvailableUpdateVersion).mockResolvedValue(null);
+
+    renderSummary();
+
+    await waitFor(() => {
+      expect(screen.getByText('2.0.0')).toBeTruthy();
+    });
+
+    expect(
+      screen.queryByRole('link', {
+        name: 'summary.informations.updateAvailable',
+      })
+    ).toBeNull();
   });
 });

@@ -10,8 +10,11 @@ import { Maintenance } from './maintenance';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
-      options?.date ? `${key}:${String(options.date)}` : key,
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (options?.date) return `${key}:${String(options.date)}`;
+      if (options?.version) return `${key}:${String(options.version)}`;
+      return key;
+    },
     i18n: { language: 'en' },
   }),
 }));
@@ -46,6 +49,11 @@ vi.mock('../maintenance-api', async (importOriginal) => {
       getAcquisitionsExports: vi.fn(),
       createAcquisitionsExport: vi.fn(),
       getTask: vi.fn(),
+      getAvailableUpdates: vi.fn(),
+      getSystemVersion: vi.fn(),
+      forceCheckUpdates: vi.fn(),
+      updateYadoms: vi.fn(),
+      getChangelog: vi.fn(),
     },
   };
 });
@@ -113,9 +121,17 @@ describe('Maintenance', () => {
     ]);
     vi.mocked(keywordsApi.getDeviceKeywords).mockResolvedValue([]);
     vi.mocked(maintenanceApi.getTask).mockResolvedValue(undefined);
+    vi.mocked(maintenanceApi.getAvailableUpdates).mockResolvedValue({
+      yadoms: {
+        versions: {
+          installed: '2.5.0',
+        },
+      },
+    });
+    vi.mocked(maintenanceApi.getSystemVersion).mockResolvedValue('2.5.0');
   });
 
-  it('renders the 3 maintenance blocks and backup rows with restore confirmation', async () => {
+  it('renders the 4 maintenance blocks with Update first and backup rows with restore confirmation', async () => {
     vi.mocked(maintenanceApi.getBackups).mockResolvedValue({
       backups: [
         {
@@ -129,6 +145,15 @@ describe('Maintenance', () => {
 
     renderMaintenance();
 
+    const headings = screen.getAllByRole('heading', { level: 4 });
+    expect(headings.map((h) => h.textContent)).toEqual([
+      'maintenance.updates.title',
+      'maintenance.backups.title',
+      'maintenance.logs.title',
+      'maintenance.acquisitions.title',
+    ]);
+
+    expect(screen.getByText('maintenance.updates.title')).toBeTruthy();
     expect(screen.getByText('maintenance.backups.title')).toBeTruthy();
     expect(screen.getByText('maintenance.logs.title')).toBeTruthy();
     expect(screen.getByText('maintenance.acquisitions.title')).toBeTruthy();
@@ -268,6 +293,152 @@ describe('Maintenance', () => {
         'restore-task-1',
         'restoreBackup'
       );
+    });
+  });
+
+  it('displays current version and up-to-date message with disabled update button when no update is available', async () => {
+    vi.mocked(maintenanceApi.getBackups).mockResolvedValue({ backups: [] });
+    vi.mocked(maintenanceApi.getAvailableUpdates).mockResolvedValue({
+      yadoms: {
+        versions: {
+          installed: '2.5.1',
+        },
+      },
+    });
+
+    renderMaintenance();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('maintenance.updates.currentVersion:2.5.1')
+      ).toBeTruthy();
+      expect(screen.getByText('maintenance.updates.upToDate')).toBeTruthy();
+    });
+
+    const updateBtn = screen.getByRole('button', {
+      name: 'maintenance.updates.update',
+    });
+    expect(updateBtn.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('displays available update, enables update button, and triggers confirmation and blocking task on confirm', async () => {
+    vi.mocked(maintenanceApi.getBackups).mockResolvedValue({ backups: [] });
+    vi.mocked(maintenanceApi.getAvailableUpdates).mockResolvedValue({
+      yadoms: {
+        versions: {
+          installed: '2.5.0',
+          newest: ['2.6.0'],
+          newer: ['2.6.0'],
+        },
+      },
+    });
+    vi.mocked(maintenanceApi.updateYadoms).mockResolvedValue('update-task-1');
+    vi.mocked(openConfirmModal).mockImplementation((modalConfig) => {
+      modalConfig.onConfirm?.();
+      return '';
+    });
+
+    renderMaintenance();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('maintenance.updates.available:2.6.0')
+      ).toBeTruthy();
+    });
+
+    const updateBtn = screen.getByRole('button', {
+      name: 'maintenance.updates.update',
+    });
+    expect(updateBtn.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(updateBtn);
+
+    expect(openConfirmModal).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(maintenanceApi.updateYadoms).toHaveBeenCalledWith('2.6.0');
+      expect(mockNotifyBlockingTaskStarted).toHaveBeenCalledWith(
+        'update-task-1',
+        'common:yadoms.update'
+      );
+    });
+  });
+
+  it('fetches prerelease updates when checkbox is checked and forces check on button click', async () => {
+    vi.mocked(maintenanceApi.getBackups).mockResolvedValue({ backups: [] });
+    vi.mocked(maintenanceApi.getAvailableUpdates)
+      .mockResolvedValueOnce({
+        yadoms: {
+          versions: {
+            installed: '2.5.0',
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        yadoms: {
+          versions: {
+            installed: '2.5.0',
+            newest: ['2.6.0-beta.1'],
+          },
+        },
+      });
+    vi.mocked(maintenanceApi.forceCheckUpdates).mockResolvedValue();
+
+    renderMaintenance();
+
+    await waitFor(() => {
+      expect(maintenanceApi.getAvailableUpdates).toHaveBeenCalledWith(false);
+    });
+
+    const prereleaseCheckbox = screen.getByRole('checkbox', {
+      name: 'maintenance.updates.includePrereleases',
+    });
+    fireEvent.click(prereleaseCheckbox);
+
+    await waitFor(() => {
+      expect(maintenanceApi.getAvailableUpdates).toHaveBeenCalledWith(true);
+      expect(
+        screen.getByText('maintenance.updates.available:2.6.0-beta.1')
+      ).toBeTruthy();
+    });
+
+    const checkBtn = screen.getByRole('button', {
+      name: 'maintenance.updates.checkNow',
+    });
+    fireEvent.click(checkBtn);
+
+    await waitFor(() => {
+      expect(maintenanceApi.forceCheckUpdates).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('opens a modal with rendered markdown changelog when clicking the available update message', async () => {
+    vi.mocked(maintenanceApi.getBackups).mockResolvedValue({ backups: [] });
+    vi.mocked(maintenanceApi.getAvailableUpdates).mockResolvedValue({
+      yadoms: {
+        changelogUrl: 'https://www.yadoms.com/changelog.md',
+        versions: {
+          installed: '2.5.0',
+          newest: ['2.5.3'],
+        },
+      },
+    });
+    vi.mocked(maintenanceApi.getChangelog).mockResolvedValue(
+      '## Release 2.5.3\n\n- Fix bug'
+    );
+
+    renderMaintenance();
+
+    const availableBtn = await screen.findByRole('button', {
+      name: 'maintenance.updates.available:2.5.3',
+    });
+    fireEvent.click(availableBtn);
+
+    await waitFor(() => {
+      expect(maintenanceApi.getChangelog).toHaveBeenCalledWith(
+        'https://www.yadoms.com/changelog.md'
+      );
+      expect(screen.getByText('Release 2.5.3')).toBeTruthy();
+      expect(screen.getByText('Fix bug')).toBeTruthy();
     });
   });
 });

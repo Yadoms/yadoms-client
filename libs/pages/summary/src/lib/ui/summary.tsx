@@ -1,4 +1,5 @@
 import {
+  Anchor,
   Box,
   Button,
   Flex,
@@ -11,6 +12,7 @@ import {
 } from '@mantine/core';
 import React, { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import {
   formatElapsedTime,
   getServerNow,
@@ -20,6 +22,7 @@ import {
   YadomsConnectionContext,
 } from '@yadoms/shared';
 import {
+  loadAvailableUpdateVersion,
   loadServerConfiguration,
   loadSystemInformations,
   ServerLocation,
@@ -139,6 +142,15 @@ export function Summary() {
     queryFn: loadServerConfiguration,
   });
 
+  const { data: availableUpdateVersion } = useQuery({
+    queryKey: ['available-update'],
+    queryFn: loadAvailableUpdateVersion,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+
+  const hasAvailableUpdate = Boolean(availableUpdateVersion);
+
   const handleSaveLocation = async (location: {
     latitude: number;
     longitude: number;
@@ -174,12 +186,23 @@ export function Summary() {
     <tr key={element.i18nKey}>
       <th>{t(`summary.informations.${element.i18nKey}`)}</th>
       <td style={{ fontWeight: 400 }}>
-        {renderSystemValue(
-          element.i18nKey,
-          element.dataKey,
-          i18n.language,
-          t('devices.modal.justNow'),
-          serverCurrentTime
+        {element.i18nKey === 'software-version' ? (
+          <Group gap="sm" align="center">
+            <Text size="sm">{element.dataKey as string | undefined}</Text>
+            {hasAvailableUpdate && (
+              <Anchor component={Link} to="/maintenance" size="sm">
+                {t('summary.informations.updateAvailable')}
+              </Anchor>
+            )}
+          </Group>
+        ) : (
+          renderSystemValue(
+            element.i18nKey,
+            element.dataKey,
+            i18n.language,
+            t('devices.modal.justNow'),
+            serverCurrentTime
+          )
         )}
       </td>
     </tr>

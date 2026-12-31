@@ -17,7 +17,6 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
-  IconAdjustments,
   IconDevices2,
   IconHome2,
   IconHomeCog,
@@ -89,7 +88,6 @@ const linksData = [
   { icon: IconDevices2, label: 'devices', route: '/devices' },
   { icon: IconRobot, label: 'automation-center', route: '/' },
   { icon: IconMailForward, label: 'recipients', route: '/' },
-  { icon: IconAdjustments, label: 'install-and-update', route: '/' },
   { icon: IconHomeCog, label: 'maintenance', route: '/maintenance' },
 ];
 
