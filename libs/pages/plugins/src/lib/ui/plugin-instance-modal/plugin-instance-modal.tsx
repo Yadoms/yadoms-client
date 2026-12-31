@@ -1,29 +1,37 @@
 import {
   ActionIcon,
+  Alert,
+  Anchor,
   Button,
   Checkbox,
   Divider,
   Flex,
   Group,
+  Loader,
   Modal,
+  Progress,
   Stack,
   Text,
   TextInput,
   Title,
+  TypographyStylesProvider,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { openConfirmModal } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import {
   IconDevices2,
+  IconDownload,
   IconPlayerPlay,
   IconPlayerStop,
   IconTrash,
 } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Markdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
-import { InlineEdit, PluginIcon } from '@yadoms/shared';
+import { InlineEdit, PluginIcon, YadomsConnectionContext } from '@yadoms/shared';
 import {
   AvailablePluginsEntity,
   getFromInitialValuesTest,
@@ -31,6 +39,7 @@ import {
   PluginExtraQuery,
   pluginsApi,
   PluginsInstancesEntity,
+  PluginTask,
   PuginsInstancesState,
 } from '@yadoms/domain/plugins';
 import LinkifyText from '../linkify-text/linkify-text';
@@ -52,6 +61,19 @@ export interface PluginInstanceModalProps {
   onInstanceChanged: () => Promise<void>;
 }
 
+function pickFirstValidVersion(node: unknown): string | undefined {
+  if (typeof node === 'string') {
+    return node.length > 0 ? node : undefined;
+  }
+  if (Array.isArray(node)) {
+    return node.find((v): v is string => typeof v === 'string' && v.length > 0);
+  }
+  if (node && typeof node === 'object') {
+    return Object.keys(node).find((k) => k.length > 0);
+  }
+  return undefined;
+}
+
 export function PluginInstanceModal({
   instance,
   plugin,
@@ -60,6 +82,11 @@ export function PluginInstanceModal({
 }: PluginInstanceModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const connection = useContext(YadomsConnectionContext);
+  const connectionRef = useRef(connection);
+  connectionRef.current = connection;
+
   const [startingOrStopping, setStartingOrStopping] = useState(false);
   const [savingConfiguration, setSavingConfiguration] = useState(false);
   const [runningExtraQuery, setRunningExtraQuery] = useState<string>();
@@ -67,8 +94,78 @@ export function PluginInstanceModal({
     query: string;
     extraQuery: PluginExtraQuery;
   }>();
+  const [changelogModalOpen, setChangelogModalOpen] = useState(false);
+  const [changelogContent, setChangelogContent] = useState<string | null>(null);
+  const [changelogLoading, setChangelogLoading] = useState(false);
+  const [changelogError, setChangelogError] = useState(false);
+  const [updatingPlugin, setUpdatingPlugin] = useState(false);
+  const [updateTask, setUpdateTask] = useState<PluginTask>();
+  const updateTaskIdRef = useRef<string>();
+  const updateTargetVersionRef = useRef<string>();
+
+  const { data: pluginUpdates, isLoading: updatesLoading } = useQuery({
+    queryKey: ['plugins', 'updates'],
+    queryFn: () => pluginsApi.getAvailablePluginUpdates(),
+  });
+
+  const pluginUpdateInfo = pluginUpdates?.[instance.type];
+  const currentVersion =
+    pluginUpdateInfo?.versions?.installed ?? plugin?.version;
+  const availableVersion = pickFirstValidVersion(
+    pluginUpdateInfo?.versions?.newest
+  );
+  const changelogSource =
+    pluginUpdateInfo?.changelogUrl ?? pluginUpdateInfo?.changelog;
 
   const extraQueryTasks = useExtraQueryTasks();
+
+  const handleUpdateTaskProgress = useCallback(
+    (task: PluginTask) => {
+      if (task.uuid !== updateTaskIdRef.current) return;
+      setUpdateTask(task);
+      const status = task.status?.toLowerCase();
+      if (status === 'success') {
+        updateTaskIdRef.current = undefined;
+        const targetVersion = updateTargetVersionRef.current;
+        updateTargetVersionRef.current = undefined;
+        setUpdatingPlugin(false);
+        setUpdateTask(undefined);
+        notifications.show({
+          color: 'green',
+          message: t('plugins.modal.instance.updateSuccess', {
+            version: targetVersion ?? '',
+          }),
+        });
+        void queryClient.invalidateQueries({ queryKey: ['plugins', 'updates'] });
+        void queryClient.invalidateQueries({
+          queryKey: ['maintenance', 'updates'],
+        });
+        void queryClient.invalidateQueries({ queryKey: ['plugins', 'all'] });
+        void onInstanceChanged();
+      } else if (
+        status === 'fail' ||
+        status === 'error' ||
+        status === 'canceled'
+      ) {
+        updateTaskIdRef.current = undefined;
+        updateTargetVersionRef.current = undefined;
+        setUpdatingPlugin(false);
+        setUpdateTask(undefined);
+        notifications.show({
+          color: 'red',
+          message: task.message || t('plugins.modal.instance.updateError'),
+        });
+      }
+    },
+    [onInstanceChanged, queryClient, t]
+  );
+
+  const connected = connection?.connected;
+  useEffect(
+    () =>
+      connectionRef.current?.subscribeToTaskUpdates(handleUpdateTaskProgress),
+    [handleUpdateTaskProgress, connected]
+  );
 
   const configuration = (instance.configuration ??
     {}) as PluginConfigurationSchema;
@@ -197,6 +294,91 @@ export function PluginInstanceModal({
     }
   };
 
+  const handleOpenChangelog = async () => {
+    setChangelogModalOpen(true);
+    setChangelogContent(null);
+    setChangelogError(false);
+
+    if (!changelogSource) {
+      return;
+    }
+
+    setChangelogLoading(true);
+    try {
+      const content = await pluginsApi.getChangelog(changelogSource);
+      setChangelogContent(content);
+    } catch {
+      setChangelogError(true);
+    } finally {
+      setChangelogLoading(false);
+    }
+  };
+
+  const handleUpdatePlugin = () => {
+    if (!availableVersion) return;
+
+    openConfirmModal({
+      title: t('plugins.modal.instance.updateConfirmTitle'),
+      centered: true,
+      children: (
+        <Text size="sm">
+          {t('plugins.modal.instance.updateConfirmMessage', {
+            name: plugin?.name ?? instance.type,
+            version: availableVersion,
+          })}
+        </Text>
+      ),
+      labels: {
+        confirm: t('plugins.modal.instance.update'),
+        cancel: t('common.cancel'),
+      },
+      onConfirm: async () => {
+        setUpdatingPlugin(true);
+        setUpdateTask(undefined);
+        updateTargetVersionRef.current = availableVersion;
+        try {
+          const taskId = await pluginsApi.updatePlugin(
+            instance.type,
+            availableVersion
+          );
+          if (taskId) {
+            updateTaskIdRef.current = taskId;
+            void pluginsApi.getTask(taskId).then((task) => {
+              if (task) handleUpdateTaskProgress(task);
+            });
+          } else {
+            updateTargetVersionRef.current = undefined;
+            setUpdatingPlugin(false);
+            notifications.show({
+              color: 'green',
+              message: t('plugins.modal.instance.updateSuccess', {
+                version: availableVersion,
+              }),
+            });
+            void queryClient.invalidateQueries({
+              queryKey: ['plugins', 'updates'],
+            });
+            void queryClient.invalidateQueries({
+              queryKey: ['maintenance', 'updates'],
+            });
+            void queryClient.invalidateQueries({
+              queryKey: ['plugins', 'all'],
+            });
+            await onInstanceChanged();
+          }
+        } catch {
+          updateTaskIdRef.current = undefined;
+          updateTargetVersionRef.current = undefined;
+          setUpdatingPlugin(false);
+          notifications.show({
+            color: 'red',
+            message: t('plugins.modal.instance.updateError'),
+          });
+        }
+      },
+    });
+  };
+
   const confirmDelete = () =>
     openConfirmModal({
       title: t('plugins.modal.instance.delete'),
@@ -264,9 +446,67 @@ export function PluginInstanceModal({
     >
       <Stack>
         <Group justify="space-between" align="flex-start" wrap="nowrap">
-          <Text size="sm" c="dimmed" className={classes.description}>
-            <LinkifyText text={plugin?.description} />
-          </Text>
+          <Stack gap="sm" className={classes.description}>
+            <Text size="sm" c="dimmed">
+              <LinkifyText text={plugin?.description} />
+            </Text>
+
+            <Group gap="sm" align="center" wrap="wrap">
+              <Text size="sm">
+                {t('plugins.modal.instance.currentVersion', {
+                  version: currentVersion ?? '-',
+                })}
+              </Text>
+              {!updatesLoading &&
+                (availableVersion ? (
+                  <Anchor
+                    component="button"
+                    type="button"
+                    size="sm"
+                    c="green"
+                    fw={500}
+                    onClick={() => void handleOpenChangelog()}
+                  >
+                    {t('plugins.modal.instance.updateAvailable', {
+                      version: availableVersion,
+                    })}
+                  </Anchor>
+                ) : (
+                  <Text size="sm" c="dimmed">
+                    {t('plugins.modal.instance.upToDate')}
+                  </Text>
+                ))}
+            </Group>
+
+            <Group gap="sm" align="center" wrap="wrap">
+              <Button
+                size="xs"
+                leftSection={<IconDownload size={16} />}
+                onClick={handleUpdatePlugin}
+                loading={updatingPlugin}
+                disabled={!availableVersion || updatingPlugin}
+              >
+                {t('plugins.modal.instance.update')}
+              </Button>
+              {updatingPlugin &&
+                updateTask?.progression !== undefined &&
+                updateTask.progression > 0 && (
+                  <Stack gap={2} style={{ minWidth: '10rem', flex: 1 }}>
+                    <Progress
+                      value={Math.min(updateTask.progression, 100)}
+                      size="sm"
+                      animated
+                      aria-label={updateTask.message}
+                    />
+                    {updateTask.message && (
+                      <Text size="xs" c="dimmed" lineClamp={1}>
+                        {updateTask.message}
+                      </Text>
+                    )}
+                  </Stack>
+                )}
+            </Group>
+          </Stack>
           <Stack align="center" gap="xs">
             <PluginIcon pluginType={instance.type} size={128} />
             <Text size="sm">{plugin?.name ?? instance.type}</Text>
@@ -403,6 +643,43 @@ export function PluginInstanceModal({
           }
         />
       )}
+
+      <Modal
+        opened={changelogModalOpen}
+        onClose={() => setChangelogModalOpen(false)}
+        title={t('plugins.modal.instance.changelogTitle', {
+          version: availableVersion ?? '',
+        })}
+        size="lg"
+      >
+        {changelogLoading ? (
+          <Group justify="center" py="md">
+            <Loader size="sm" />
+          </Group>
+        ) : changelogError ? (
+          <Stack gap="sm">
+            <Alert color="red">{t('plugins.modal.instance.changelogError')}</Alert>
+            {changelogSource && /^https?:\/\//i.test(changelogSource) && (
+              <Anchor
+                href={changelogSource}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="sm"
+              >
+                {t('plugins.modal.instance.openChangelogExternal')}
+              </Anchor>
+            )}
+          </Stack>
+        ) : changelogContent ? (
+          <TypographyStylesProvider>
+            <Markdown>{changelogContent}</Markdown>
+          </TypographyStylesProvider>
+        ) : (
+          <Text size="sm" c="dimmed">
+            {t('plugins.modal.instance.noChangelog')}
+          </Text>
+        )}
+      </Modal>
     </Modal>
   );
 }

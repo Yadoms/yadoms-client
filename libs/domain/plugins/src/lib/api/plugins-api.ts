@@ -5,6 +5,27 @@ import type { PluginTask } from '../model/plugin-task.model';
 import type { PluginsInstancesEntity } from '../slices/plugins-instances.slice';
 import type { AvailablePluginsEntity } from '../slices/available-plugins.slice';
 
+export interface PluginUpdateVersions {
+  installed?: string;
+  newest?: string[];
+  newer?: string[];
+  older?: string[];
+}
+
+export interface PluginUpdateInfo {
+  iconUrl?: string;
+  changelogUrl?: string;
+  changelog?: string;
+  obsolete?: boolean;
+  versions?: PluginUpdateVersions;
+}
+
+export interface PluginUpdatesResponse {
+  plugins?: {
+    updateable?: Record<string, PluginUpdateInfo>;
+  };
+}
+
 class PluginsApi {
   async loadPluginsInstances(
     currentPage = 0,
@@ -48,10 +69,45 @@ class PluginsApi {
   async getAvailablePlugins(): Promise<AvailablePluginsEntity[]> {
     const response = await axiosInstance.get<AvailablePluginsResponse>(
       `/plugins`,
-      { params: { prop: 'type|name|description|extraQueries' } }
+      { params: { prop: 'type|name|description|version|extraQueries' } }
     );
     if (response.status === 204) return [];
     return response.data.plugins;
+  }
+
+  async getAvailablePluginUpdates(): Promise<Record<string, PluginUpdateInfo>> {
+    const response = await axiosInstance.get<PluginUpdatesResponse>('/updates');
+    if (response.status === 204 || !response.data) {
+      return {};
+    }
+    return response.data.plugins?.updateable ?? {};
+  }
+
+  async updatePlugin(
+    pluginType: string,
+    version: string
+  ): Promise<string | undefined> {
+    const response = await axiosInstance.post(
+      `/updates/plugins/${encodeURIComponent(pluginType)}/${encodeURIComponent(
+        version
+      )}`
+    );
+    const location: string | undefined = response.headers?.['location'];
+    return location?.match(/tasks\/([^/?#]+)/)?.[1];
+  }
+
+  async getChangelog(changelogSource: string): Promise<string> {
+    if (
+      !/^https?:\/\//i.test(changelogSource) &&
+      !changelogSource.startsWith('/')
+    ) {
+      return changelogSource;
+    }
+    const response = await fetch(changelogSource);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch changelog: ${response.status}`);
+    }
+    return response.text();
   }
 
   async deletePluginsInstance(instanceId: number) {

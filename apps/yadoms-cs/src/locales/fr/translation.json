@@ -99,7 +99,19 @@
         "state": "Etat",
         "commands": "Commandes",
         "configuration": "Configuration",
-        "configurationSaved": "Configuration enregistrée"
+        "configurationSaved": "Configuration enregistrée",
+        "currentVersion": "Version actuelle : {{version}}",
+        "upToDate": "Ce plugin est à jour",
+        "updateAvailable": "Nouvelle version disponible ({{version}})",
+        "changelogTitle": "Journal des modifications ({{version}})",
+        "changelogError": "Impossible de charger le journal des modifications",
+        "openChangelogExternal": "Ouvrir dans un nouvel onglet",
+        "noChangelog": "Aucun journal des modifications disponible",
+        "update": "Mettre à jour",
+        "updateConfirmTitle": "Mettre à jour le plugin",
+        "updateConfirmMessage": "Voulez-vous vraiment mettre à jour le plugin {{name}} vers la version {{version}} ?",
+        "updateSuccess": "Plugin mis à jour vers la version {{version}}",
+        "updateError": "Impossible de mettre à jour le plugin"
       }
     }
   },

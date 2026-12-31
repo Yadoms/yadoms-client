@@ -99,7 +99,19 @@
         "state": "State",
         "commands": "Commands",
         "configuration": "Configuration",
-        "configurationSaved": "Configuration saved"
+        "configurationSaved": "Configuration saved",
+        "currentVersion": "Current version: {{version}}",
+        "upToDate": "This plugin is up to date",
+        "updateAvailable": "New version available ({{version}})",
+        "changelogTitle": "Changelog ({{version}})",
+        "changelogError": "Failed to load changelog",
+        "openChangelogExternal": "Open changelog in a new tab",
+        "noChangelog": "No changelog available",
+        "update": "Update",
+        "updateConfirmTitle": "Update plugin",
+        "updateConfirmMessage": "Are you sure you want to update plugin {{name}} to version {{version}}?",
+        "updateSuccess": "Plugin updated to version {{version}}",
+        "updateError": "Failed to update plugin"
       }
     }
   },
