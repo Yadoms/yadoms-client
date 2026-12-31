@@ -2,14 +2,11 @@
   "side-bar": {
     "home": "Accueil",
     "summary": "Résumé",
-    "system-configuration": "Configuration système",
     "plugins": "Plugins",
     "devices": "Equipements",
     "automation-center": "Centre d'automatisation",
     "recipients": "Destinataires",
-    "install-and-update": "Installation & Mise à jour",
     "maintenance": "Maintenance",
-    "about": "A propos",
     "logout": "Se déconnecter"
   },
   "summary": {
@@ -23,7 +20,36 @@
       "started-from": "Démarré depuis",
       "database-engine": "Moteur de base de données",
       "version-database-engine": "Version du moteur de base de données",
-      "database-size": "Taille de base de données"
+      "database-size": "Taille de base de données",
+      "server-current-time": "Heure actuelle du serveur",
+      "location": "Position géographique",
+      "change": "Modifier",
+      "updateAvailable": "Mise à jour disponible"
+    },
+    "locationModal": {
+      "title": "Position géographique du serveur",
+      "hint": "Cliquez sur la carte ou déplacez le marqueur pour sélectionner la position du serveur.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "altitude": "Altitude (m)",
+      "saved": "Position du serveur mise à jour",
+      "saveError": "Impossible de mettre à jour la position du serveur",
+      "tileError": "Impossible de charger les tuiles de la carte (réseau ou proxy). Vous pouvez tout de même saisir les coordonnées manuellement ci-dessous."
+    },
+    "links": {
+      "officialWebsite": "Site officiel Yadoms",
+      "github": "Yadoms sur GitHub",
+      "reportBug": "Signaler un bug"
+    },
+    "licenses": {
+      "title": "Licences & mentions légales",
+      "yadomsNotice": "Copyright © Équipe Yadoms. Le serveur Yadoms est distribué sous licence GNU GPL v3 (avec droits additionnels réservés à l'équipe Yadoms), les bibliothèques partagées et plugins sous GNU LGPL v3, et l'interface web sous licence MIT.",
+      "viewLicense": "Voir la licence Yadoms",
+      "noWarranty": "Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, ni explicite ni implicite, y compris les garanties de commercialisation ou d'adaptation dans un but spécifique.",
+      "frontendTitle": "Composants tiers — Frontend",
+      "backendTitle": "Composants tiers — Backend & Plugins",
+      "componentColumn": "Composant",
+      "licenseColumn": "Licence"
     }
   },
   "plugins": {
@@ -31,8 +57,9 @@
       "state": "Etat",
       "type": "Type",
       "name": "Nom",
+      "plugin": "Plugin",
       "description": "Gérer, ajouter et supprimer des plugins",
-      "create-new-plugin-btn": "Créer un plugin",
+      "create-new-plugin-btn": "Ajouter un plugin",
       "start-automatically": "Démarrer automatiquement"
     },
     "modal": {
@@ -42,13 +69,149 @@
         "resilienceMsg": "Aucun plugins disponible. Contactez votre administrateur Yadoms"
       },
       "plugin-configuration": {
-        "title": "Remplissez votre configuration",
+        "title": "Ajout de {{name}}",
+        "name": "Nom",
+        "name-description": "Nom de l'instance du plugin",
+        "configuration": "Configuration",
         "back": "Retour",
-        "create": "Créer"
+        "create": "Ajout du plugin",
+        "created": "Plugin {{name}} ajouté",
+        "createError": "Impossible d'ajouter le plugin",
+        "validationError": "Veuillez corriger les erreurs du formulaire"
+      },
+      "instance": {
+        "rename": "Renommer",
+        "emptyName": "Le nom ne peut pas être vide",
+        "renameError": "Impossible de renommer le plugin",
+        "start": "Démarrer",
+        "stop": "Arrêter",
+        "startError": "Impossible de démarrer le plugin",
+        "stopError": "Impossible d'arrêter le plugin",
+        "saveError": "Impossible d'enregistrer le plugin",
+        "attachedDevices": "Equipements attachés à ce plugin",
+        "extraQuerySend": "Envoyer",
+        "extraQuerySent": "Commande \"{{name}}\" envoyée",
+        "extraQueryError": "Impossible d'envoyer la commande \"{{name}}\"",
+        "extraQueryTaskSent": "Envoyé",
+        "delete": "Supprimer",
+        "confirmDelete": "Le plugin {{name}} et tous ses équipements vont être supprimés définitivement.",
+        "deleteError": "Impossible de supprimer le plugin",
+        "state": "Etat",
+        "commands": "Commandes",
+        "configuration": "Configuration",
+        "configurationSaved": "Configuration enregistrée",
+        "currentVersion": "Version actuelle : {{version}}",
+        "upToDate": "Ce plugin est à jour",
+        "updateAvailable": "Nouvelle version disponible ({{version}})",
+        "changelogTitle": "Journal des modifications ({{version}})",
+        "changelogError": "Impossible de charger le journal des modifications",
+        "openChangelogExternal": "Ouvrir dans un nouvel onglet",
+        "noChangelog": "Aucun journal des modifications disponible",
+        "update": "Mettre à jour",
+        "updateConfirmTitle": "Mettre à jour le plugin",
+        "updateConfirmMessage": "Voulez-vous vraiment mettre à jour le plugin {{name}} vers la version {{version}} ?",
+        "updateSuccess": "Plugin mis à jour vers la version {{version}}",
+        "updateError": "Impossible de mettre à jour le plugin"
       }
     }
   },
+  "devices": {
+    "home": {
+      "description": "Gérer et supprimer des équipements",
+      "name": "Nom",
+      "model": "Modèle",
+      "plugin": "Plugin",
+      "configure": "Configurer",
+      "delete": "Supprimer",
+      "cancel": "Annuler",
+      "deleteDevice": "Supprimer l'équipement",
+      "confirmBlacklistDevice": "Cette opération va mettre l'équipement {{name}} en liste noire, et supprimer son historique de données.\nUn équipement en liste noire sera ignoré par Yadoms, même si le matériel associé continue d'envoyer des données. Un équipement en liste noire peut être restauré.",
+      "deletePermanently": "Supprimer définitivement",
+      "confirmDeletePermanently": "L'équipement {{name}} et son historique de données vont être supprimés définitivement.",
+      "deleteError": "Impossible de supprimer l'équipement",
+      "restore": "Restaurer",
+      "restoreError": "Impossible de restaurer l'équipement",
+      "blacklisted": "Supprimé",
+      "showBlacklisted": "Afficher les équipements supprimés",
+      "pluginFilter": "Plugin : {{plugin}}",
+      "clearPluginFilter": "Afficher les équipements de tous les plugins",
+      "deviceDeleted": "Equipement supprimé",
+      "pluginStopped": "Le plugin associé est à l'arrêt. Démarrer le plugin et réessayer"
+    },
+    "modal": {
+      "rename": "Renommer",
+      "editModel": "Modifier le modèle",
+      "editPluginInstance": "Modifier l'instance de plugin {{instance}}",
+      "configure": "Configurer",
+      "delete": "Supprimer",
+      "keyword": "Donnée",
+      "value": "Valeur",
+      "editValue": "Modifier la valeur",
+      "send": "Envoyer",
+      "save": "Valider",
+      "cancel": "Annuler",
+      "on": "Marche",
+      "off": "Arrêt",
+      "emptyName": "Le nom ne peut pas être vide",
+      "renameError": "Impossible de renommer l'équipement",
+      "saveModelError": "Impossible d'enregistrer le modèle",
+      "renameKeywordError": "Impossible de renommer la donnée",
+      "commandError": "Impossible d'envoyer la commande",
+      "loadKeywordsError": "Impossible de charger les données de l'équipement",
+      "justNow": "à l'instant"
+    },
+    "configuration": {
+      "title": "Configuration de {{name}}",
+      "saved": "Configuration enregistrée",
+      "saveError": "Impossible d'enregistrer la configuration"
+    }
+  },
+  "common": {
+    "save": "Valider",
+    "cancel": "Annuler"
+  },
+  "connection": {
+    "lost": "Connexion perdue"
+  },
+  "blockingOperation": {
+    "restoreTitle": "Restauration de la sauvegarde en cours...",
+    "updateTitle": "Mise à jour de Yadoms en cours...",
+    "restarting": "Redémarrage de Yadoms...",
+    "restartingMessage": "Yadoms redémarre. Merci de patienter...",
+    "failed": "L'opération a échoué"
+  },
+  "home": {
+    "edit": "Modifier la page",
+    "editDone": "Terminer",
+    "addWidget": "Ajouter un widget",
+    "widgetType": "Type de widget",
+    "next": "Suivant",
+    "cancel": "Annuler",
+    "dragToReorder": "Glisser pour réordonner",
+    "deleteWidget": "Supprimer le widget",
+    "confirmDeleteWidget": "Supprimer le widget \"{{name}}\" ?",
+    "delete": "Supprimer",
+    "deleteError": "Impossible de supprimer le widget",
+    "loadError": "Impossible de charger les widgets",
+    "saveOrderError": "Impossible d'enregistrer l'ordre des widgets"
+  },
   "widgets": {
+    "types": {
+      "switch": "Interrupteur",
+      "keywordLog": "Journal de valeurs",
+      "clock": "Horloge",
+      "thermometer": "Thermomètre"
+    },
+    "clock": {
+      "defaultTitle": "Heure système",
+      "displayStyle": "Style d'affichage",
+      "analog": "Analogique",
+      "digital": "Numérique"
+    },
+    "thermometer": {
+      "minimum": "Minimum",
+      "maximum": "Maximum"
+    },
     "button": {
       "push": "Envoyer",
       "sent": "Envoyé !",
@@ -59,6 +222,74 @@
       "confirmPush": "Envoyer la commande à \"{{name}}\" ?",
       "confirm": "Confirmer",
       "cancel": "Annuler"
+    }
+  },
+  "maintenance": {
+    "description": "Maintenance",
+    "updates": {
+      "title": "Mise à jour",
+      "currentVersion": "Version actuelle : {{version}}",
+      "upToDate": "Votre version de Yadoms est à jour",
+      "available": "Nouvelle version disponible ({{version}})",
+      "changelogTitle": "Journal des modifications ({{version}})",
+      "changelogError": "Impossible de charger le journal des modifications",
+      "openChangelogExternal": "Ouvrir dans un nouvel onglet",
+      "noChangelog": "Aucun journal des modifications disponible",
+      "includePrereleases": "Versions préliminaires",
+      "update": "Mettre à jour",
+      "checkNow": "Vérifier les mises à jour maintenant",
+      "confirmTitle": "Mettre à jour Yadoms",
+      "confirmMessage": "Voulez-vous vraiment mettre à jour Yadoms vers la version {{version}} ?",
+      "checkError": "Impossible de vérifier les mises à jour",
+      "updateError": "Impossible de lancer la mise à jour"
+    },
+    "backups": {
+      "title": "Sauvegardes",
+      "create": "Sauvegarder",
+      "deleteAll": "Effacer toutes les sauvegardes",
+      "upload": "Importer une sauvegarde",
+      "uploading": "Envoi en cours ({{percent}} %)...",
+      "uploadSuccess": "Sauvegarde ajoutée",
+      "uploadError": "Impossible d'ajouter la sauvegarde",
+      "inProgress": "Sauvegarde en cours...",
+      "restoreInProgress": "Restauration en cours...",
+      "createSuccess": "Sauvegarde créée",
+      "createError": "Impossible de créer la sauvegarde",
+      "dateColumn": "Date",
+      "sizeColumn": "Taille",
+      "actionsColumn": "Actions",
+      "empty": "Aucune sauvegarde disponible",
+      "download": "Télécharger",
+      "restore": "Restaurer",
+      "restoreTitle": "Restaurer la sauvegarde",
+      "confirmRestore": "Voulez-vous vraiment restaurer la sauvegarde du {{date}} ?",
+      "restoreSuccess": "Sauvegarde restaurée",
+      "restoreError": "Impossible de restaurer la sauvegarde",
+      "delete": "Effacer",
+      "deleteTitle": "Effacer la sauvegarde",
+      "confirmDelete": "Voulez-vous vraiment effacer la sauvegarde {{name}} ?",
+      "deleteSuccess": "Sauvegarde effacée",
+      "deleteError": "Impossible d'effacer la sauvegarde",
+      "deleteAllTitle": "Effacer toutes les sauvegardes",
+      "confirmDeleteAll": "Voulez-vous vraiment effacer toutes les sauvegardes ?",
+      "deleteAllSuccess": "Toutes les sauvegardes ont été effacées",
+      "deleteAllError": "Impossible d'effacer les sauvegardes"
+    },
+    "logs": {
+      "title": "Journaux",
+      "download": "Télécharger les journaux",
+      "inProgress": "Préparation des journaux en cours...",
+      "downloadError": "Impossible de télécharger les journaux"
+    },
+    "acquisitions": {
+      "title": "Export de données",
+      "deviceLabel": "Equipement",
+      "devicePlaceholder": "Sélectionner un équipement",
+      "keywordLabel": "Donnée",
+      "keywordPlaceholder": "Sélectionner une donnée",
+      "export": "Exporter",
+      "inProgress": "Export en cours...",
+      "exportError": "Impossible d'exporter les données"
     }
   }
 }

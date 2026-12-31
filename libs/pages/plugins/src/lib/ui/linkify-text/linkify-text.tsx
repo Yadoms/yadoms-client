@@ -25,7 +25,14 @@ export function LinkifyText(props: LinkifyTextProps) {
     }
 
     parts.push(
-      <Anchor key={index} href={url} target="_blank" underline="hover" fz="xs">
+      <Anchor
+        key={index}
+        href={url}
+        target="_blank"
+        underline="hover"
+        fz="xs"
+        onClick={(event) => event.stopPropagation()}
+      >
         {title}
       </Anchor>
     );
@@ -37,7 +44,7 @@ export function LinkifyText(props: LinkifyTextProps) {
     parts.push(props.text.substring(lastIndex));
   }
 
-  return <>{parts}</>;
+  return <span style={{ whiteSpace: 'pre-line' }}>{parts}</span>;
 }
 
 export default LinkifyText;

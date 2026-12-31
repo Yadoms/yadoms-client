@@ -2,14 +2,11 @@
   "side-bar": {
     "home": "Home",
     "summary": "Summary",
-    "system-configuration": "System configuration",
     "plugins": "Plugins",
     "devices": "Devices",
     "automation-center": "Automation center",
     "recipients": "Recipients",
-    "install-and-update": "Install & Update",
     "maintenance": "Maintenance",
-    "about": "About",
     "logout": "Logout"
   },
   "summary": {
@@ -23,7 +20,36 @@
       "started-from": "Started from",
       "database-engine": "Database engine",
       "version-database-engine": "Version of database engine",
-      "database-size": "Database size"
+      "database-size": "Database size",
+      "server-current-time": "Server current time",
+      "location": "Geographic position",
+      "change": "Change",
+      "updateAvailable": "Update available"
+    },
+    "locationModal": {
+      "title": "Server geographic position",
+      "hint": "Click on the map or drag the marker to select the server position.",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "altitude": "Altitude (m)",
+      "saved": "Server position updated",
+      "saveError": "Failed to update server position",
+      "tileError": "Map tiles could not be loaded (network or proxy restriction). You can still enter coordinates manually below."
+    },
+    "links": {
+      "officialWebsite": "Official Yadoms website",
+      "github": "Yadoms on GitHub",
+      "reportBug": "Report a bug"
+    },
+    "licenses": {
+      "title": "Licenses & Legal Notices",
+      "yadomsNotice": "Copyright © Yadoms Team. Yadoms server is licensed under GNU GPL v3 (with additional rights reserved to the Yadoms team), shared libraries and plugins under GNU LGPL v3, and the web client under the MIT License.",
+      "viewLicense": "View Yadoms License",
+      "noWarranty": "This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "frontendTitle": "Third-party components — Frontend",
+      "backendTitle": "Third-party components — Backend & Plugins",
+      "componentColumn": "Component",
+      "licenseColumn": "License"
     }
   },
   "plugins": {
@@ -31,8 +57,9 @@
       "state": "State",
       "type": "Type",
       "name": "Name",
+      "plugin": "Plugin",
       "description": "Manage, add and remove plugins",
-      "create-new-plugin-btn": "Create a plugin",
+      "create-new-plugin-btn": "Add a plugin",
       "start-automatically": "Start automatically"
     },
     "modal": {
@@ -42,13 +69,149 @@
         "resilienceMsg": "No plugins available. Please contact your Yadoms administrator"
       },
       "plugin-configuration": {
-        "title": "Fill your configuration",
+        "title": "Add {{name}}",
+        "name": "Name",
+        "name-description": "Plugin instance name",
+        "configuration": "Configuration",
         "back": "Back",
-        "create": "Create"
+        "create": "Add plugin",
+        "created": "Plugin {{name}} added",
+        "createError": "Failed to add the plugin",
+        "validationError": "Please fix the errors in the form"
+      },
+      "instance": {
+        "rename": "Rename",
+        "emptyName": "The name can't be empty",
+        "renameError": "Failed to rename the plugin",
+        "start": "Start",
+        "stop": "Stop",
+        "startError": "Failed to start the plugin",
+        "stopError": "Failed to stop the plugin",
+        "saveError": "Failed to save the plugin",
+        "attachedDevices": "Devices attached to this plugin",
+        "extraQuerySend": "Send",
+        "extraQuerySent": "Command \"{{name}}\" sent",
+        "extraQueryError": "Failed to send command \"{{name}}\"",
+        "extraQueryTaskSent": "Sent",
+        "delete": "Delete",
+        "confirmDelete": "The plugin {{name}} and all its devices will be permanently deleted.",
+        "deleteError": "Failed to delete the plugin",
+        "state": "State",
+        "commands": "Commands",
+        "configuration": "Configuration",
+        "configurationSaved": "Configuration saved",
+        "currentVersion": "Current version: {{version}}",
+        "upToDate": "This plugin is up to date",
+        "updateAvailable": "New version available ({{version}})",
+        "changelogTitle": "Changelog ({{version}})",
+        "changelogError": "Failed to load changelog",
+        "openChangelogExternal": "Open changelog in a new tab",
+        "noChangelog": "No changelog available",
+        "update": "Update",
+        "updateConfirmTitle": "Update plugin",
+        "updateConfirmMessage": "Are you sure you want to update plugin {{name}} to version {{version}}?",
+        "updateSuccess": "Plugin updated to version {{version}}",
+        "updateError": "Failed to update plugin"
       }
     }
   },
+  "devices": {
+    "home": {
+      "description": "Manage and remove devices",
+      "name": "Name",
+      "model": "Model",
+      "plugin": "Plugin",
+      "configure": "Configure",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "deleteDevice": "Delete device",
+      "confirmBlacklistDevice": "This operation will blacklist the device {{name}} and delete its data history.\nA blacklisted device is ignored by Yadoms, even if the associated hardware keeps sending data. A blacklisted device can be restored.",
+      "deletePermanently": "Delete permanently",
+      "confirmDeletePermanently": "The device {{name}} and its data history will be permanently deleted.",
+      "deleteError": "Failed to delete the device",
+      "restore": "Restore",
+      "restoreError": "Failed to restore the device",
+      "blacklisted": "Deleted",
+      "showBlacklisted": "Show deleted devices",
+      "pluginFilter": "Plugin: {{plugin}}",
+      "clearPluginFilter": "Show devices of all plugins",
+      "deviceDeleted": "Deleted device",
+      "pluginStopped": "The associated plugin is stopped. Start the plugin and try again"
+    },
+    "modal": {
+      "rename": "Rename",
+      "editModel": "Edit model",
+      "editPluginInstance": "Edit plugin instance {{instance}}",
+      "configure": "Configure",
+      "delete": "Delete",
+      "keyword": "Keyword",
+      "value": "Value",
+      "editValue": "Edit value",
+      "send": "Send",
+      "save": "Save",
+      "cancel": "Cancel",
+      "on": "On",
+      "off": "Off",
+      "emptyName": "The name can't be empty",
+      "renameError": "Failed to rename the device",
+      "saveModelError": "Failed to save the model",
+      "renameKeywordError": "Failed to rename the keyword",
+      "commandError": "Failed to send the command",
+      "loadKeywordsError": "Failed to load the device keywords",
+      "justNow": "just now"
+    },
+    "configuration": {
+      "title": "{{name}} configuration",
+      "saved": "Configuration saved",
+      "saveError": "Failed to save the configuration"
+    }
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "connection": {
+    "lost": "Connection lost"
+  },
+  "blockingOperation": {
+    "restoreTitle": "Restoring backup...",
+    "updateTitle": "Updating Yadoms...",
+    "restarting": "Restarting Yadoms...",
+    "restartingMessage": "Yadoms is restarting. Please wait...",
+    "failed": "Operation failed"
+  },
+  "home": {
+    "edit": "Edit page",
+    "editDone": "Done",
+    "addWidget": "Add a widget",
+    "widgetType": "Widget type",
+    "next": "Next",
+    "cancel": "Cancel",
+    "dragToReorder": "Drag to reorder",
+    "deleteWidget": "Delete widget",
+    "confirmDeleteWidget": "Delete the widget \"{{name}}\"?",
+    "delete": "Delete",
+    "deleteError": "Failed to delete the widget",
+    "loadError": "Failed to load widgets",
+    "saveOrderError": "Failed to save widgets order"
+  },
   "widgets": {
+    "types": {
+      "switch": "Switch",
+      "keywordLog": "Keyword log",
+      "clock": "Clock",
+      "thermometer": "Thermometer"
+    },
+    "clock": {
+      "defaultTitle": "System time",
+      "displayStyle": "Display style",
+      "analog": "Analog",
+      "digital": "Digital"
+    },
+    "thermometer": {
+      "minimum": "Minimum",
+      "maximum": "Maximum"
+    },
     "button": {
       "push": "Send",
       "sent": "Sent!",
@@ -59,6 +222,74 @@
       "confirmPush": "Send the command to \"{{name}}\"?",
       "confirm": "Confirm",
       "cancel": "Cancel"
+    }
+  },
+  "maintenance": {
+    "description": "Maintenance",
+    "updates": {
+      "title": "Update",
+      "currentVersion": "Current version: {{version}}",
+      "upToDate": "Your Yadoms version is up to date",
+      "available": "New version available ({{version}})",
+      "changelogTitle": "Changelog ({{version}})",
+      "changelogError": "Failed to load changelog",
+      "openChangelogExternal": "Open changelog in a new tab",
+      "noChangelog": "No changelog available",
+      "includePrereleases": "Pre-release versions",
+      "update": "Update",
+      "checkNow": "Check for updates now",
+      "confirmTitle": "Update Yadoms",
+      "confirmMessage": "Are you sure you want to update Yadoms to version {{version}}?",
+      "checkError": "Failed to check for updates",
+      "updateError": "Failed to start update"
+    },
+    "backups": {
+      "title": "Backups",
+      "create": "Backup",
+      "deleteAll": "Delete all backups",
+      "upload": "Import a backup",
+      "uploading": "Uploading ({{percent}}%)...",
+      "uploadSuccess": "Backup uploaded",
+      "uploadError": "Failed to upload backup",
+      "inProgress": "Backup in progress...",
+      "restoreInProgress": "Restore in progress...",
+      "createSuccess": "Backup created",
+      "createError": "Failed to create backup",
+      "dateColumn": "Date",
+      "sizeColumn": "Size",
+      "actionsColumn": "Actions",
+      "empty": "No backups available",
+      "download": "Download",
+      "restore": "Restore",
+      "restoreTitle": "Restore backup",
+      "confirmRestore": "Are you sure you want to restore the backup from {{date}}?",
+      "restoreSuccess": "Backup restored",
+      "restoreError": "Failed to restore backup",
+      "delete": "Delete",
+      "deleteTitle": "Delete backup",
+      "confirmDelete": "Are you sure you want to delete backup {{name}}?",
+      "deleteSuccess": "Backup deleted",
+      "deleteError": "Failed to delete backup",
+      "deleteAllTitle": "Delete all backups",
+      "confirmDeleteAll": "Are you sure you want to delete all backups?",
+      "deleteAllSuccess": "All backups have been deleted",
+      "deleteAllError": "Failed to delete backups"
+    },
+    "logs": {
+      "title": "Logs",
+      "download": "Download logs",
+      "inProgress": "Packaging logs...",
+      "downloadError": "Failed to download logs"
+    },
+    "acquisitions": {
+      "title": "Data export",
+      "deviceLabel": "Device",
+      "devicePlaceholder": "Select a device",
+      "keywordLabel": "Keyword",
+      "keywordPlaceholder": "Select a keyword",
+      "export": "Export",
+      "inProgress": "Export in progress...",
+      "exportError": "Failed to export data"
     }
   }
 }

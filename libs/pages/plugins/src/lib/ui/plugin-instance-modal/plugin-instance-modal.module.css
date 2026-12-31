@@ -1,0 +1,19 @@
+.description {
+  flex: 1;
+}
+
+.extraQueryButton {
+  flex-shrink: 0;
+  min-width: 12rem;
+}
+
+.extraQueryDescription {
+  flex: 1;
+  min-width: 0;
+}
+
+.extraQueryStatus {
+  flex-shrink: 0;
+  width: 14rem;
+  text-align: right;
+}

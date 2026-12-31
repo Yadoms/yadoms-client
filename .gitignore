@@ -39,3 +39,5 @@ testem.log
 Thumbs.db
 
 /.nx
+/tmp_nx_err.txt
+/tmp_nx_out.txt

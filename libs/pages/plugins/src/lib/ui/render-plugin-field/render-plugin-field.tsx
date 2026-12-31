@@ -9,6 +9,7 @@ import {
   CustomComboSection,
   CustomDecimalNumber,
   CustomEnumSelect,
+  CustomFileInput,
   CustomIntegerInput,
   CustomMultiSelectSection,
   CustomRadioSection,
@@ -41,6 +42,7 @@ const fieldComponentMap: FieldComponentMap = {
   [PluginConfigurationSchemaType.CheckboxSection]: CustomCheckboxSection,
   [PluginConfigurationSchemaType.CustomTime]: CustomTime,
   [PluginConfigurationSchemaType.MultiSelectSection]: CustomMultiSelectSection,
+  [PluginConfigurationSchemaType.File]: CustomFileInput,
 };
 
 export default function renderPluginField({

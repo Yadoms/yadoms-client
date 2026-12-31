@@ -10,6 +10,7 @@ export enum PluginConfigurationSchemaType {
   RadioSection = 'radioSection',
   CheckboxSection = 'checkboxSection',
   MultiSelectSection = 'multiSelectSection',
+  File = 'file',
 }
 
 interface BaseField {
@@ -27,11 +28,19 @@ export interface StringField extends BaseField {
   type: PluginConfigurationSchemaType.String;
   regex?: string;
   regexErrorMessage?: string;
+  maximumLength?: number;
 }
 
-export interface IntegerField extends BaseField {
-  type: PluginConfigurationSchemaType.Integer;
+interface NumberConstraints {
+  minimumValue?: number;
+  maximumValue?: number;
+  /** Bypasses the minimum and maximum checks */
+  disableCheck?: boolean;
   step?: number;
+}
+
+export interface IntegerField extends BaseField, NumberConstraints {
+  type: PluginConfigurationSchemaType.Integer;
 }
 
 export interface BooleanField extends BaseField {
@@ -58,6 +67,7 @@ export interface RadioSectionField extends BaseField {
 export interface CheckboxSectionField extends BaseField {
   type: PluginConfigurationSchemaType.CheckboxSection;
   content: PluginSectionConfigurationSchema;
+  checkbox?: boolean;
 }
 
 export interface CustomTimeField extends BaseField {
@@ -70,16 +80,34 @@ export interface EnumField extends BaseField {
   nothingFound?: string;
 }
 
-export interface DecimalField extends BaseField {
+export interface DecimalField extends BaseField, NumberConstraints {
   type: PluginConfigurationSchemaType.Decimal;
   precision?: number;
-  step?: number;
 }
 
 export interface MultiSelectSectionField extends BaseField {
   type: PluginConfigurationSchemaType.MultiSelectSection;
   content: PluginSectionConfigurationSchema;
   nothingFound?: string;
+}
+
+/** Format expected by the server (shared::plugin::yPluginApi::configuration::CFile) */
+export interface PluginFileValue {
+  name: string;
+  size: number;
+  /** MIME type */
+  type: string;
+  /** Local time, formatted as YYYYMMDDTHHmmss */
+  lastModified: string;
+  /** Base64 encoded */
+  content: string;
+}
+
+export interface FileField extends Omit<BaseField, 'value' | 'defaultValue'> {
+  type: PluginConfigurationSchemaType.File;
+  /** Accepted extensions or MIME types (ex: ".hex" or [".png", ".jpeg"]) */
+  filter?: string | string[];
+  value?: PluginFileValue | null;
 }
 
 export type PluginConfigurationSchemaField =
@@ -93,7 +121,8 @@ export type PluginConfigurationSchemaField =
   | CustomTimeField
   | EnumField
   | DecimalField
-  | MultiSelectSectionField;
+  | MultiSelectSectionField
+  | FileField;
 
 export type SectionType =
   | SectionField
@@ -107,6 +136,16 @@ export interface PluginConfigurationSchema {
 }
 export interface PluginSectionConfigurationSchema {
   [key: string]: SectionType;
+}
+
+export interface PluginExtraQuery {
+  name?: string;
+  description?: string;
+  commandData?: PluginConfigurationSchema;
+}
+
+export interface PluginExtraQueries {
+  [query: string]: PluginExtraQuery;
 }
 
 export interface PluginMultiSelectSectionConfigurationSchema {

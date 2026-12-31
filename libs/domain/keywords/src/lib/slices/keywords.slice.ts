@@ -71,7 +71,7 @@ export interface KeywordEntity {
   historyDepth: HistoryDepth;
 }
 
-export interface KeywordsState extends EntityState<KeywordEntity> {
+export interface KeywordsState extends EntityState<KeywordEntity, number> {
   loadingStatus: 'not loaded' | 'loading' | 'loaded' | 'error';
   error: string | undefined | null;
   paging: Paging;

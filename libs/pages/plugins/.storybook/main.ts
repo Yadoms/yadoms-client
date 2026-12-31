@@ -13,11 +13,11 @@ const config = {
     name: '@storybook/react-vite',
     options: {
       builder: {
-        viteConfigPath: 'libs/pages/plugins/vite.config.ts',
+        viteConfigPath: 'libs/pages/plugins/vite.config.mts',
       },
 
       builder: {
-        viteConfigPath: 'libs/pages/plugins/vite.config.ts',
+        viteConfigPath: 'libs/pages/plugins/vite.config.mts',
       },
     },
   },

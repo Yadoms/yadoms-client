@@ -21,7 +21,7 @@ export interface WidgetEntity {
   configuration: object;
 }
 
-export interface WidgetsState extends EntityState<WidgetEntity> {
+export interface WidgetsState extends EntityState<WidgetEntity, number> {
   loadingStatus: 'not loaded' | 'loading' | 'loaded' | 'error';
   error: string | undefined | null;
 }

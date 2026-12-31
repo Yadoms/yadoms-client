@@ -1,16 +1,22 @@
 import {
   ActionIcon,
+  Alert,
   Center,
   Flex,
+  Loader,
+  Overlay,
+  Paper,
+  Progress,
   rem,
   Stack,
+  Text,
+  Title,
   Tooltip,
   UnstyledButton,
   useMantineColorScheme,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import {
-  IconAdjustments,
-  IconAt,
   IconDevices2,
   IconHome2,
   IconHomeCog,
@@ -20,16 +26,21 @@ import {
   IconMoonStars,
   IconPlugConnectedX,
   IconRobot,
-  IconSettingsAutomation,
   IconSun,
 } from '@tabler/icons-react';
-import { Logo } from './_logo';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Logo,
+  YadomsConnection,
+  YadomsConnectionContext,
+} from '@yadoms/shared';
 import { Summary } from '@yadoms/pages/summary';
 import { Home } from '@yadoms/pages/home';
 import { Plugins } from '@yadoms/pages/plugins';
+import { Devices } from '@yadoms/pages/devices';
+import { Maintenance } from '@yadoms/pages/maintenance';
 import { useDisclosure } from '@mantine/hooks';
 import classes from './MainAppShell.module.css';
 
@@ -73,25 +84,41 @@ function NavbarLink({
 const linksData = [
   { icon: IconHome2, label: 'home', route: '/' },
   { icon: IconListCheck, label: 'summary', route: '/summary' },
-  { icon: IconSettingsAutomation, label: 'system-configuration', route: '/' },
   { icon: IconPlugConnectedX, label: 'plugins', route: '/plugins' },
-  { icon: IconDevices2, label: 'devices', route: '/' },
+  { icon: IconDevices2, label: 'devices', route: '/devices' },
   { icon: IconRobot, label: 'automation-center', route: '/' },
   { icon: IconMailForward, label: 'recipients', route: '/' },
-  { icon: IconAdjustments, label: 'install-and-update', route: '/' },
-  { icon: IconHomeCog, label: 'maintenance', route: '/' },
-  { icon: IconAt, label: 'about', route: '/' },
+  { icon: IconHomeCog, label: 'maintenance', route: '/maintenance' },
 ];
 
 function MainAppShell() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const dark = colorScheme === 'dark';
+  const { t } = useTranslation();
+  const { connected, blockingTask, blockingTaskError, clearBlockingTaskError } =
+    useContext(YadomsConnectionContext) as YadomsConnection;
+
+  useEffect(() => {
+    if (!blockingTaskError) return;
+    notifications.show({
+      color: 'red',
+      message: blockingTaskError.message || t('blockingOperation.failed'),
+    });
+    clearBlockingTaskError();
+  }, [blockingTaskError, clearBlockingTaskError, t]);
 
   const location = useLocation();
   const { pathname } = location;
   const activeIndex = linksData.findIndex((link) => link.route === pathname);
 
   const [active, setActive] = useState(activeIndex);
+
+  // Several links share the same route, keep the clicked one if it matches
+  useEffect(() => {
+    setActive((current) =>
+      linksData[current]?.route === pathname ? current : activeIndex
+    );
+  }, [pathname, activeIndex]);
 
   const links = linksData.map((link, index) => (
     <NavbarLink
@@ -102,8 +129,75 @@ function MainAppShell() {
     />
   ));
 
+  const blockingProgression =
+    blockingTask?.phase === 'restarting'
+      ? 100
+      : blockingTask?.task.progression ?? 0;
+
+  const blockingTitle = blockingTask
+    ? blockingTask.phase === 'restarting'
+      ? t('blockingOperation.restarting')
+      : blockingTask.taskType === 'restoreBackup'
+      ? t('blockingOperation.restoreTitle')
+      : t('blockingOperation.updateTitle')
+    : '';
+
+  const blockingMessage = blockingTask
+    ? blockingTask.phase === 'restarting'
+      ? t('blockingOperation.restartingMessage')
+      : blockingTask.task.message ||
+        (blockingTask.taskType === 'restoreBackup'
+          ? t('maintenance.backups.restoreInProgress')
+          : t('blockingOperation.updateTitle'))
+    : '';
+
   return (
     <Flex direction={'row'}>
+      {blockingTask ? (
+        <Overlay
+          fixed
+          center
+          color="#000"
+          backgroundOpacity={0.75}
+          zIndex={10000}
+        >
+          <Paper shadow="lg" p="xl" radius="md" w={440} maw="90vw">
+            <Stack gap="md" align="center">
+              <Loader size="md" />
+              <Title order={4} ta="center">
+                {blockingTitle}
+              </Title>
+              <Progress
+                value={
+                  blockingProgression > 0
+                    ? Math.min(blockingProgression, 100)
+                    : 100
+                }
+                size="lg"
+                w="100%"
+                animated
+                aria-label={blockingTitle}
+              />
+              <Text size="sm" c="dimmed" ta="center">
+                {blockingMessage}
+                {blockingTask.phase === 'running' &&
+                blockingProgression > 0 &&
+                blockingProgression < 100
+                  ? ` (${Math.round(blockingProgression)}%)`
+                  : ''}
+              </Text>
+            </Stack>
+          </Paper>
+        </Overlay>
+      ) : (
+        connected === false && (
+          <Overlay fixed center color="#000" backgroundOpacity={0.6}>
+            <Alert color="red" variant="filled">
+              {t('connection.lost')}
+            </Alert>
+          </Overlay>
+        )
+      )}
       <nav className={classes.navbar}>
         <Center>
           <Logo />
@@ -142,6 +236,8 @@ function MainAppShell() {
             <Route path="/" element={<Home />} />
             <Route path="/summary" element={<Summary />} />
             <Route path="/plugins" element={<Plugins />} />
+            <Route path="/devices" element={<Devices />} />
+            <Route path="/maintenance" element={<Maintenance />} />
           </Routes>
         </div>
       </Flex>

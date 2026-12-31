@@ -7,6 +7,7 @@ import {
   Select,
   Button,
   ActionIcon,
+  Checkbox,
   Group,
   Input,
   Stack,
@@ -24,23 +25,38 @@ import {
   AcquisitionListener,
   YadomsConnectionContext,
 } from '@yadoms/shared';
+import { WidgetDetails, widgetsApi } from '@yadoms/domain/widgets';
+import { getI18n } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { DeviceStatusIcons } from './DeviceStatusIcons';
 
 const SIGNAL_POWER_CAPACITY = 'signalPower';
 const BATTERY_LEVEL_CAPACITY = 'batteryLevel';
 
+export interface WidgetCreation {
+  configuration: object;
+  onCreate: (title: string, configuration: object) => Promise<void>;
+  onCancel: () => void;
+}
+
 export interface WidgetProps {
-  id: number;
+  // Undefined while the widget is being created
+  id?: number;
+  creation?: WidgetCreation;
   title?: string;
   defaultTitle?: string;
+  hideTitle?: boolean;
   keywordId?: number;
   keywordIds?: number[];
   keywordCapacities?: string[];
+  keywordUnits?: string[];
+  keywordAccessMode?: AccessMode;
+  hasKeywords?: boolean;
   showDeviceStatus?: boolean;
   onSettingsChanged?: (
     keywordIds: number[],
-    title: string
+    title: string,
+    hideTitle: boolean
   ) => Promise<void> | void;
   onSettingsClick?: () => void;
   renderSettings?: (
@@ -48,6 +64,31 @@ export interface WidgetProps {
   ) => React.ReactNode;
   children?: React.ReactNode;
   size?: 'small' | 'wide';
+  editMode?: boolean;
+  onDelete?: () => void;
+}
+
+export function loadWidget<T>({
+  id,
+  creation,
+}: WidgetProps): Promise<WidgetDetails<T>> {
+  if (creation)
+    return Promise.resolve({
+      title: '',
+      configuration: creation.configuration as T,
+    });
+  if (id === undefined) return Promise.reject(new Error('Widget has no id'));
+  return widgetsApi.getWidget<T>(id);
+}
+
+export function saveWidget<T>(
+  { id, creation }: WidgetProps,
+  details: WidgetDetails<T>
+): Promise<void> {
+  if (creation)
+    return creation.onCreate(details.title, details.configuration as object);
+  if (id === undefined) return Promise.reject(new Error('Widget has no id'));
+  return widgetsApi.updateWidget(id, details);
 }
 
 type SettingsButtonProps = {
@@ -86,6 +127,7 @@ export function SettingsButton({
 interface WidgetState {
   settingsModalOpen: boolean;
   title: string;
+  hideTitle: boolean;
   selectedKeywords: (number | null)[];
   keywordsOptions: { value: string; label: string; capacityName: string }[];
   saving: boolean;
@@ -125,6 +167,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     this.state = {
       settingsModalOpen: false,
       title: '',
+      hideTitle: false,
       selectedKeywords: [null],
       keywordsOptions: [],
       saving: false,
@@ -145,6 +188,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
 
   componentDidMount() {
     void this.loadDeviceStatus();
+    if (this.props.creation) void this.handleSettingsClick();
   }
 
   componentDidUpdate(prevProps: WidgetProps) {
@@ -160,6 +204,10 @@ export class Widget extends Component<WidgetProps, WidgetState> {
   componentWillUnmount() {
     this.deviceStatusRequest++;
     this.context?.subscribeToKeywordAcquisitions([], this.deviceStatusListener);
+  }
+
+  private get hasKeywords() {
+    return this.props.hasKeywords ?? true;
   }
 
   private get showDeviceStatus() {
@@ -252,6 +300,18 @@ export class Widget extends Component<WidgetProps, WidgetState> {
         devicesApi.getFriendlyNames(),
       ]);
       const options = res.keywords
+        .filter(
+          (keyword) =>
+            !this.props.keywordAccessMode ||
+            keyword.accessMode === this.props.keywordAccessMode
+        )
+        .filter(
+          (keyword) =>
+            !this.props.keywordUnits?.length ||
+            this.props.keywordUnits.some((unit) =>
+              String(keyword.units).endsWith(unit)
+            )
+        )
         .map((k) => ({
           value: String(k.id),
           label: formatKeywordLabel(k, deviceNames.get(k.deviceId)),
@@ -268,10 +328,11 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     this.setState({
       settingsModalOpen: true,
       title: this.props.title ?? '',
+      hideTitle: this.props.hideTitle ?? false,
       selectedKeywords: this.initialKeywords(),
       saveError: null,
     });
-    if (this.state.keywordsOptions.length === 0) {
+    if (this.hasKeywords && this.state.keywordsOptions.length === 0) {
       await this.loadKeywords();
     }
 
@@ -280,6 +341,7 @@ export class Widget extends Component<WidgetProps, WidgetState> {
 
   private closeModal() {
     this.setState({ settingsModalOpen: false });
+    this.props.creation?.onCancel();
   }
 
   handleKeywordChange(index: number, value: string | null) {
@@ -328,14 +390,18 @@ export class Widget extends Component<WidgetProps, WidgetState> {
   }
 
   private async saveSettings() {
-    const keywordIds = this.state.selectedKeywords.filter(
-      (kw): kw is number => kw !== null
-    );
-    if (keywordIds.length === 0) return;
+    const keywordIds = this.hasKeywords
+      ? this.state.selectedKeywords.filter((kw): kw is number => kw !== null)
+      : [];
+    if (this.hasKeywords && keywordIds.length === 0) return;
 
     this.setState({ saving: true, saveError: null });
     try {
-      await this.props.onSettingsChanged?.(keywordIds, this.state.title.trim());
+      await this.props.onSettingsChanged?.(
+        keywordIds,
+        this.state.title.trim(),
+        this.state.hideTitle
+      );
       this.setState({ saving: false, settingsModalOpen: false });
     } catch (err) {
       console.error('Failed to save widget settings', err);
@@ -350,7 +416,8 @@ export class Widget extends Component<WidgetProps, WidgetState> {
     const sizeClass = this.props.size === 'wide' ? classes.wide : classes.small;
     const { selectedKeywords } = this.state;
     const canRemove = selectedKeywords.length > 1;
-    const hasSelectedKeyword = selectedKeywords.some((kw) => kw !== null);
+    const hasSelectedKeyword =
+      !this.hasKeywords || selectedKeywords.some((kw) => kw !== null);
 
     return (
       <div className={classNames(classes.card, sizeClass)}>
@@ -361,49 +428,65 @@ export class Widget extends Component<WidgetProps, WidgetState> {
             title="Widget settings"
           >
             <Stack gap="xs">
-              <TextInput
-                label="Title"
-                value={this.state.title}
-                onChange={(event) =>
-                  this.setState({ title: event.currentTarget.value })
-                }
-                placeholder={this.props.defaultTitle}
-              />
-              <Input.Label>
-                {this.isMultiKeywords ? 'Equipements' : 'Equipement'}
-              </Input.Label>
-              {selectedKeywords.map((keyword, index) => (
-                <Group key={index} gap="xs" wrap="nowrap">
-                  <Select
-                    style={{ flex: 1 }}
-                    data={this.optionsFor(index)}
-                    value={keyword !== null ? String(keyword) : null}
-                    onChange={(val) => this.handleKeywordChange(index, val)}
-                    placeholder="Choose a keyword"
-                    searchable
-                  />
+              <Group align="flex-end" gap="sm" wrap="nowrap">
+                <TextInput
+                  style={{ flex: 1 }}
+                  label="Title"
+                  value={this.state.title}
+                  onChange={(event) =>
+                    this.setState({ title: event.currentTarget.value })
+                  }
+                  placeholder={this.props.defaultTitle}
+                  disabled={this.state.hideTitle}
+                />
+                <Checkbox
+                  mb={8}
+                  label="Hide"
+                  checked={this.state.hideTitle}
+                  onChange={(event) =>
+                    this.setState({ hideTitle: event.currentTarget.checked })
+                  }
+                />
+              </Group>
+              {this.hasKeywords && (
+                <>
+                  <Input.Label>
+                    {this.isMultiKeywords ? 'Equipements' : 'Equipement'}
+                  </Input.Label>
+                  {selectedKeywords.map((keyword, index) => (
+                    <Group key={index} gap="xs" wrap="nowrap">
+                      <Select
+                        style={{ flex: 1 }}
+                        data={this.optionsFor(index)}
+                        value={keyword !== null ? String(keyword) : null}
+                        onChange={(val) => this.handleKeywordChange(index, val)}
+                        placeholder="Choose a keyword"
+                        searchable
+                      />
+                      {this.isMultiKeywords && (
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          aria-label="Remove keyword"
+                          title="Remove keyword"
+                          disabled={!canRemove}
+                          onClick={() => this.removeKeyword(index)}
+                        >
+                          <IconTrash size={18} />
+                        </ActionIcon>
+                      )}
+                    </Group>
+                  ))}
                   {this.isMultiKeywords && (
-                    <ActionIcon
-                      variant="subtle"
-                      color="red"
-                      aria-label="Remove keyword"
-                      title="Remove keyword"
-                      disabled={!canRemove}
-                      onClick={() => this.removeKeyword(index)}
+                    <Button
+                      variant="light"
+                      leftSection={<IconPlus size={16} />}
+                      onClick={this.addKeyword}
                     >
-                      <IconTrash size={18} />
-                    </ActionIcon>
+                      Add keyword
+                    </Button>
                   )}
-                </Group>
-              ))}
-              {this.isMultiKeywords && (
-                <Button
-                  variant="light"
-                  leftSection={<IconPlus size={16} />}
-                  onClick={this.addKeyword}
-                >
-                  Add keyword
-                </Button>
+                </>
               )}
               {this.props.renderSettings?.(this.selectedKeywordCapacities())}
             </Stack>
@@ -440,7 +523,25 @@ export class Widget extends Component<WidgetProps, WidgetState> {
                 size={20}
               />
             )}
-            <SettingsButton onClick={this.handleSettingsClick} />
+            {this.props.editMode && (
+              <SettingsButton onClick={this.handleSettingsClick} />
+            )}
+            {this.props.editMode && this.props.onDelete && (
+              <ActionIcon
+                variant="subtle"
+                color="red"
+                size={20}
+                aria-label={
+                  getI18n()?.t('home.deleteWidget') ?? 'Supprimer le widget'
+                }
+                title={
+                  getI18n()?.t('home.deleteWidget') ?? 'Supprimer le widget'
+                }
+                onClick={this.props.onDelete}
+              >
+                <IconTrash size={20} stroke={2} />
+              </ActionIcon>
+            )}
           </div>
         </div>
         {this.props.children}

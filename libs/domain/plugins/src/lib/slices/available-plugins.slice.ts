@@ -8,7 +8,10 @@ import {
 } from '@reduxjs/toolkit';
 import { pluginsApi } from '../api/plugins-api';
 import { AvailablePluginsResponse } from '../model/AvailablePluginsResponse';
-import { PluginConfigurationSchema } from '../model/plugin-configuration-schema.model';
+import {
+  PluginConfigurationSchema,
+  PluginExtraQueries,
+} from '../model/plugin-configuration-schema.model';
 import { RootState } from '@yadoms/store';
 
 export const AVAILABLE_PLUGINS_FEATURE_KEY = 'availablePlugins';
@@ -21,19 +24,22 @@ export interface AvailablePluginsEntity {
   url: string;
   supportManuallyCreatedDevice: boolean;
   supportDeviceRemovedNotification: boolean;
-  configurationSchema: PluginConfigurationSchema;
+  configuration: PluginConfigurationSchema;
+  extraQueries?: PluginExtraQueries;
 }
 
 export interface AvailablePluginsState
-  extends EntityState<AvailablePluginsEntity> {
+  extends EntityState<AvailablePluginsEntity, string> {
   loadingStatus: 'not loaded' | 'loading' | 'loaded' | 'error';
   error: string | undefined | null;
 }
 
-export const availablePluginsAdapter =
-  createEntityAdapter<AvailablePluginsEntity>({
-    selectId: (availablePlugins) => availablePlugins.type,
-  });
+export const availablePluginsAdapter = createEntityAdapter<
+  AvailablePluginsEntity,
+  string
+>({
+  selectId: (availablePlugins) => availablePlugins.type,
+});
 
 /**
  * Export an effect using createAsyncThunk from
@@ -181,7 +187,7 @@ export const getAvailablePluginConfigurationSchema = (pluginType: string) => {
   return createSelector(
     selectAvailablePluginEntityByType(pluginType),
     (availablePluginEntity) => {
-      return availablePluginEntity?.configurationSchema || {};
+      return availablePluginEntity?.configuration || {};
     }
   );
 };

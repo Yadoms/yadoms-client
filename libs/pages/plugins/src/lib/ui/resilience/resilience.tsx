@@ -308,7 +308,7 @@ export function Resilience(props: ResilienceProps) {
               fill="#2f2e41"
             />
           </svg>
-          <Title order={3} color="blue.5" p={20}>
+          <Title order={3} c="blue.5" p={20}>
             {props.textToDisplay}
           </Title>
         </Flex>

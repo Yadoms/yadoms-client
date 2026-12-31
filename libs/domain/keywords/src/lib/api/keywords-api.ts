@@ -49,7 +49,7 @@ class KeywordsApi {
   async sendCommand(keywordId: number, command: string) {
     try {
       await axiosInstance.post(
-        '/keywords/' + keywordId + '/command/' + command
+        '/keywords/' + keywordId + '/command/' + encodeURIComponent(command)
       );
     } catch (error) {
       console.error('Error starting/stoping plugin instance : ', error);
@@ -69,6 +69,20 @@ class KeywordsApi {
     return response.data.keywords ?? [response.data];
   }
 
+  async getPluginStateKeywords(
+    capacityNames: string[]
+  ): Promise<KeywordEntity[]> {
+    // Server excludes plugin state keywords unless explicitly requested
+    const response = await axiosInstance.get<KeywordsResponse>(`/keywords`, {
+      params: {
+        'from-capacity-name': capacityNames.join('|'),
+        withPluginStateKeywords: true,
+      },
+    });
+    if (response.status === 204) return [];
+    return response.data.keywords;
+  }
+
   async getDeviceKeywords(
     deviceId: number,
     capacityNames: string[],
@@ -85,6 +99,12 @@ class KeywordsApi {
     });
     if (response.status === 204) return [];
     return response.data.keywords;
+  }
+
+  async renameKeyword(keywordId: number, friendlyName: string) {
+    await axiosInstance.patch(`/keywords/${keywordId}`, {
+      'friendly-name': friendlyName,
+    });
   }
 
   async getFriendlyNames(keywordIds: number[]): Promise<Map<number, string>> {

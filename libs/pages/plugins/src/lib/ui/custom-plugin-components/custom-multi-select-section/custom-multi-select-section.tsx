@@ -14,8 +14,8 @@ export interface CustomMultiSelectSectionProps {
 
 export function CustomMultiSelectSection(props: CustomMultiSelectSectionProps) {
   const renderMultiSelectOption: MultiSelectProps['renderOption'] = ({
-                                                                       option
-                                                                     }) => (
+    option,
+  }) => (
     <Group wrap="nowrap">
       <div>
         <Text>{props.field.content[option.value].name}</Text>
@@ -42,10 +42,16 @@ export function CustomMultiSelectSection(props: CustomMultiSelectSectionProps) {
         defaultValue={getMultiSelectDefaultValue(props.field)}
         hidePickedOptions
         onOptionSubmit={(event) => {
-          props.form.setFieldValue(`${props.path}.content.${event}.value`, true);
+          props.form.setFieldValue(
+            `${props.path}.content.${event}.value`,
+            true
+          );
         }}
         onRemove={(event) => {
-          props.form.setFieldValue(`${props.path}.content.${event}.value`, false);
+          props.form.setFieldValue(
+            `${props.path}.content.${event}.value`,
+            false
+          );
         }}
       />
     </Box>
@@ -63,15 +69,10 @@ function getMultiSelectData(field: MultiSelectSectionField) {
 }
 
 function getMultiSelectDefaultValue(field: MultiSelectSectionField) {
-  const data: string[] = [];
-  if (field.content) {
-    data.push(
-      ...Object.values(field.content)
-        .filter((value) => value.defaultValue)
-        .map((value) => value.name)
-    );
-  }
-  return data;
+  if (!field.content) return [];
+  return Object.entries(field.content)
+    .filter(([, value]) => value.value ?? value.defaultValue)
+    .map(([key]) => key);
 }
 
 export default CustomMultiSelectSection;

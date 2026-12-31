@@ -3,18 +3,22 @@ import {
   YadomsConnectionContext,
   Acquisition,
   AcquisitionListener,
+  formatElapsedTime,
+  getServerNow,
+  parseYadomsDate,
+  subscribeServerTimeOffset,
 } from '@yadoms/shared';
 import { v4 as uuidv4 } from 'uuid';
 import { Button, Checkbox, Group, Switch, Text } from '@mantine/core';
 import { openConfirmModal } from '@mantine/modals';
 import { getI18n } from 'react-i18next';
-import { WidgetProps, Widget } from './Widget';
+import { WidgetProps, Widget, loadWidget, saveWidget } from './Widget';
 import {
+  AccessMode,
   devicesApi,
   formatKeywordLabel,
   keywordsApi,
 } from '@yadoms/domain/keywords';
-import { widgetsApi } from '@yadoms/domain/widgets';
 import { connect } from 'react-redux';
 
 const SENT_MESSAGE_DURATION_MS = 2000;
@@ -22,15 +26,19 @@ const SENT_MESSAGE_DURATION_MS = 2000;
 interface ButtonState {
   isPressed: boolean;
   title: string;
+  hideTitle: boolean;
   keywordLabel?: string;
   keywordCapacityName?: string;
   showSentMessage: boolean;
   settingsInvert: boolean;
   settingsAskConfirmation: boolean;
+  lastUpdate?: Date;
+  now: number;
 }
 
 interface ButtonConfiguration {
   keywordId: number;
+  hideTitle?: boolean;
   askConfirmation?: boolean;
   invert: boolean;
   kind: {
@@ -69,6 +77,8 @@ class YButton extends Component<WidgetProps, ButtonState> {
   acquisitionListener: ButtonStateAcquisitionListener;
   configuration?: ButtonConfiguration;
   private sentMessageTimeout?: ReturnType<typeof setTimeout>;
+  private elapsedTimeInterval?: ReturnType<typeof setInterval>;
+  private unsubscribeServerTime?: () => void;
 
   constructor(props: WidgetProps) {
     super(props);
@@ -77,9 +87,11 @@ class YButton extends Component<WidgetProps, ButtonState> {
     this.state = {
       isPressed: false,
       title: '',
+      hideTitle: false,
       showSentMessage: false,
       settingsInvert: false,
       settingsAskConfirmation: false,
+      now: getServerNow(),
     };
 
     this.acquisitionListener = new ButtonStateAcquisitionListener(
@@ -95,16 +107,24 @@ class YButton extends Component<WidgetProps, ButtonState> {
   }
 
   async componentDidMount() {
+    this.unsubscribeServerTime = subscribeServerTimeOffset(() =>
+      this.setState({ now: getServerNow() })
+    );
+    this.elapsedTimeInterval = setInterval(
+      () => this.setState({ now: getServerNow() }),
+      1000
+    );
     try {
-      const widget = await widgetsApi.getWidget<ButtonConfiguration>(
-        this.props.id
-      );
+      const widget = await loadWidget<ButtonConfiguration>(this.props);
       this.configuration = widget.configuration;
       console.debug(
         'yButton configuration for widget #' + this.props.id,
         this.configuration
       );
-      this.setState({ title: widget.title });
+      this.setState({
+        title: widget.title,
+        hideTitle: widget.configuration?.hideTitle ?? false,
+      });
       await Promise.all([this.loadKeyword(), this.loadLastState()]);
     } catch (error) {
       console.error('Failed to load configuration:', error);
@@ -116,13 +136,19 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
   componentWillUnmount() {
     clearTimeout(this.sentMessageTimeout);
+    clearInterval(this.elapsedTimeInterval);
+    this.unsubscribeServerTime?.();
   }
 
   private async loadLastState() {
-    if (!this.configuration) return;
-    const lastState =
-      ((await keywordsApi.getLatestAcquisition(this.configuration.keywordId))
-        ?.value as number) === 1;
+    if (!this.configuration?.keywordId) return;
+    const acquisition = await keywordsApi.getLatestAcquisition(
+      this.configuration.keywordId
+    );
+    const lastState = Number(acquisition?.value) === 1;
+    const acquisitionDate = acquisition?.date
+      ? parseYadomsDate(acquisition.date)
+      : undefined;
     console.debug(
       'yButton acquisitions for widget #' + this.props.id,
       lastState
@@ -130,6 +156,10 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
     this.setState({
       isPressed: lastState || false,
+      lastUpdate:
+        acquisitionDate && !isNaN(acquisitionDate.getTime())
+          ? acquisitionDate
+          : undefined,
     });
   }
 
@@ -165,6 +195,7 @@ class YButton extends Component<WidgetProps, ButtonState> {
   private onNewAcquisition(newAcquisition: Acquisition) {
     this.setState({
       isPressed: parseInt(newAcquisition.value) !== 0,
+      lastUpdate: newAcquisition.date,
     });
   }
 
@@ -183,7 +214,11 @@ class YButton extends Component<WidgetProps, ButtonState> {
     });
   }
 
-  private async handleSettingsChanged(keywordIds: number[], title: string) {
+  private async handleSettingsChanged(
+    keywordIds: number[],
+    title: string,
+    hideTitle: boolean
+  ) {
     if (!this.configuration)
       throw new Error('Widget configuration is not loaded');
 
@@ -192,16 +227,18 @@ class YButton extends Component<WidgetProps, ButtonState> {
       keywordId: keywordIds[0],
       invert: this.state.settingsInvert,
       askConfirmation: this.state.settingsAskConfirmation,
+      hideTitle,
     };
-    await widgetsApi.updateWidget(this.props.id, {
-      title,
-      configuration: newConfiguration,
-    });
+    await saveWidget(this.props, { title, configuration: newConfiguration });
+    if (this.props.creation) return;
+
     this.configuration = newConfiguration;
     this.setState({
       title,
+      hideTitle,
       keywordLabel: undefined,
       keywordCapacityName: undefined,
+      lastUpdate: undefined,
     });
 
     this.applyKeywordsToListen();
@@ -285,13 +322,16 @@ class YButton extends Component<WidgetProps, ButtonState> {
 
   private renderToggle() {
     return (
-      <Switch
-        size="xl"
-        onLabel="ON"
-        offLabel="OFF"
-        checked={this.isOn}
-        onChange={this.onClick}
-      />
+      <Group gap="sm" wrap="nowrap">
+        <Switch
+          size="xl"
+          onLabel="ON"
+          offLabel="OFF"
+          checked={this.isOn}
+          onChange={this.onClick}
+        />
+        {this.renderLastUpdate()}
+      </Group>
     );
   }
 
@@ -306,7 +346,25 @@ class YButton extends Component<WidgetProps, ButtonState> {
             {getI18n()?.t('widgets.button.sent') ?? 'Envoyé !'}
           </Text>
         )}
+        {this.renderLastUpdate()}
       </Group>
+    );
+  }
+
+  private renderLastUpdate() {
+    const date = this.state.lastUpdate;
+    if (!date) return null;
+
+    const locale = getI18n()?.language ?? 'en';
+    return (
+      <Text size="xs" c="dimmed">
+        {formatElapsedTime(
+          date,
+          this.state.now,
+          locale,
+          getI18n()?.t('devices.modal.justNow') ?? 'just now'
+        )}
+      </Text>
     );
   }
 
@@ -346,15 +404,20 @@ class YButton extends Component<WidgetProps, ButtonState> {
         id={this.props.id}
         title={this.state.title}
         defaultTitle={this.state.keywordLabel}
+        hideTitle={this.state.hideTitle}
         keywordId={this.configuration?.keywordId}
         keywordCapacities={['switch', 'event']}
+        keywordAccessMode={AccessMode.GetSet}
         onSettingsChanged={this.handleSettingsChanged}
         onSettingsClick={this.handleSettingsClick}
         renderSettings={this.renderSettings}
         size={this.props.size ?? 'small'}
+        editMode={this.props.editMode}
+        creation={this.props.creation}
+        onDelete={this.props.onDelete}
       >
         <div style={{ margin: '10px', height: '100%', width: '100%' }}>
-          <h2>{this.displayedTitle}</h2>
+          {!this.state.hideTitle && <h2>{this.displayedTitle}</h2>}
           {this.isPushButton ? this.renderPushButton() : this.renderToggle()}
         </div>
       </Widget>
